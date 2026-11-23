@@ -19,7 +19,7 @@ I am a postdoctoral researcher in human geography at the Institute of Geographic
 ## Research support
 
 - 2027.01 — 2029.12 | National Natural Science Foundation of China · Young Scientists Fund (Category C) (Starts in 2027)
-- 2025.07 — 2027.06 | Postdoctoral Innovative Talent Support Program (Principal investigator)
+- 2025.07 — 2027.06 | National Postdoctoral Program for Innovative Talents (Principal investigator)
 - 2026.01 — 2027.12 | China Postdoctoral Science Foundation · General Program, 78th round (Principal investigator)
 
 ## Publications
@@ -88,4 +88,4 @@ Journal reviewer for the following journals.
 
 Nature; Scientific Data; Environmental Impact Assessment Review; Habitat International; Journal of Cleaner Production; Applied Geography; iScience; Finance Research Letters; Environmental and Sustainability Indicators; Transport Policy; Journal of Asian Economics; Research in Transportation Economics; Sustainable Cities and Society; Trees, Forests and People.
 
-Content updated: 2026-09-28
+Content updated: 2026-11-23

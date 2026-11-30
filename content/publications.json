@@ -1,5 +1,20 @@
 [
   {
+    "id": "p26",
+    "title": "The shadow of urban shrinkage: Evolution and drivers of land-use efficiency in shrinking cities of Chinese urban agglomerations",
+    "authors": "Niu, B., & Liu, Z.*",
+    "year": 2026,
+    "journal": "Cities",
+    "doi": "10.1016/j.cities.2026.107884",
+    "citation": "Niu, B., & Liu, Z.* (2026). The shadow of urban shrinkage: Evolution and drivers of land-use efficiency in shrinking cities of Chinese urban agglomerations. Cities, 180, 107884.",
+    "role": "lead",
+    "featured": false,
+    "topics": [
+      "settlements",
+      "sustainability"
+    ]
+  },
+  {
     "id": "p01",
     "title": "Cascading coupling between urban-rural settlements and the ecological environment",
     "authors": "Liu, Z., Fang, C., Guan, L., & Liu, M.",

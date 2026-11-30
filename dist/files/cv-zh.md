@@ -24,6 +24,8 @@ ORCID: https://orcid.org/0000-0003-0823-076X
 
 ## 学术论文
 
+- Niu, B., & Liu, Z.* (2026). The shadow of urban shrinkage: Evolution and drivers of land-use efficiency in shrinking cities of Chinese urban agglomerations. Cities, 180, 107884. https://doi.org/10.1016/j.cities.2026.107884
+
 - Liu, Z., Fang, C., Guan, L., & Liu, M. (2026). Cascading coupling between urban-rural settlements and the ecological environment. Science China Earth Sciences, 69(5), 1697–1712. https://doi.org/10.1007/s11430-025-1844-7
 
 - Liu, Z., Fang, C., Huang, S., Li, G., Bao, C., Sun, S., Guan, L., & Liu, M. (2026). Global rural settlement expansion rivals its urban counterpart in biodiversity impact. Communications Earth & Environment, 7, 63. https://doi.org/10.1038/s43247-025-03082-7
@@ -88,4 +90,4 @@ ORCID: https://orcid.org/0000-0003-0823-076X
 
 Nature; Scientific Data; Environmental Impact Assessment Review; Habitat International; Journal of Cleaner Production; Applied Geography; iScience; Finance Research Letters; Environmental and Sustainability Indicators; Transport Policy; Journal of Asian Economics; Research in Transportation Economics; Sustainable Cities and Society; Trees, Forests and People.
 
-内容更新: 2026-11-23
+内容更新: 2026-11-30

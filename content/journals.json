@@ -440,5 +440,26 @@
         "source": "https://www.ncpssd.org/journal/details?gch=95558X&langType=1"
       }
     ]
+  },
+  "Cities": {
+    "language": "en",
+    "impactFactor": {
+      "value": 7,
+      "year": 2025,
+      "source": "https://researchcloud.net/journal/0264-2751",
+      "status": "secondary"
+    },
+    "quartiles": [
+      {
+        "category": "Urban Studies",
+        "quartile": "Q1",
+        "year": 2025,
+        "source": "https://researchcloud.net/journal/0264-2751",
+        "status": "secondary"
+      }
+    ],
+    "naturePortfolio": false,
+    "natureSource": null,
+    "checkedAt": "2026-11-30"
   }
 }

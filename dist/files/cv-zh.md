@@ -24,6 +24,8 @@ ORCID: https://orcid.org/0000-0003-0823-076X
 
 ## 学术论文
 
+- Liu, Z., Fang, C., Guan, L., Huang, S., Liu, M., Chen, Z., & Li, Y. (2027). Spatiotemporal patterns and structural pathways of area-efficiency dynamics in global urban and rural settlements. Landscape and Urban Planning, 278, 105807. 已在线发表；卷期时间：2027年2月。 https://doi.org/10.1016/j.landurbplan.2026.105807
+
 - Niu, B., & Liu, Z.* (2026). The shadow of urban shrinkage: Evolution and drivers of land-use efficiency in shrinking cities of Chinese urban agglomerations. Cities, 180, 107884. https://doi.org/10.1016/j.cities.2026.107884
 
 - Liu, Z., Fang, C., Guan, L., & Liu, M. (2026). Cascading coupling between urban-rural settlements and the ecological environment. Science China Earth Sciences, 69(5), 1697–1712. https://doi.org/10.1007/s11430-025-1844-7

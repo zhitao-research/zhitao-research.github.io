@@ -1,5 +1,24 @@
 [
   {
+    "id": "p27",
+    "title": "Spatiotemporal patterns and structural pathways of area-efficiency dynamics in global urban and rural settlements",
+    "authors": "Liu, Z., Fang, C., Guan, L., Huang, S., Liu, M., Chen, Z., & Li, Y.",
+    "year": 2027,
+    "journal": "Landscape and Urban Planning",
+    "doi": "10.1016/j.landurbplan.2026.105807",
+    "citation": "Liu, Z., Fang, C., Guan, L., Huang, S., Liu, M., Chen, Z., & Li, Y. (2027). Spatiotemporal patterns and structural pathways of area-efficiency dynamics in global urban and rural settlements. Landscape and Urban Planning, 278, 105807.",
+    "role": "lead",
+    "featured": false,
+    "topics": [
+      "settlements",
+      "sustainability"
+    ],
+    "publicationNote": {
+      "zh": "已在线发表；卷期时间：2027年2月。",
+      "en": "Published online; issue date: February 2027."
+    }
+  },
+  {
     "id": "p26",
     "title": "The shadow of urban shrinkage: Evolution and drivers of land-use efficiency in shrinking cities of Chinese urban agglomerations",
     "authors": "Niu, B., & Liu, Z.*",

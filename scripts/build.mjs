@@ -82,7 +82,7 @@ function paperRow(p, lang, t) {
   const journalAt = p.citation.lastIndexOf(p.journal);
   const journalStart = journalAt > 0 && p.citation[journalAt - 1] === '《' ? journalAt - 1 : journalAt;
   const journalCitation = journalStart >= 0 ? p.citation.slice(journalStart) : `${p.journal} (${p.year})`;
-  return `<article class="pub" id="${esc(p.id)}"><h3>${link(doiURL(p),p.title)}</h3><p>${personNames(p.authors)}</p><p class="journal">${esc(journalCitation)}</p>${journalMetrics(p,lang,t)}<p><span class="contribution">${esc(p.role === 'lead' ? t.lead : t.collaboration)}</span>${link(doiURL(p),`DOI: ${p.doi}`,'doi')}</p></article>`;
+  return `<article class="pub" id="${esc(p.id)}"><h3>${link(doiURL(p),p.title)}</h3><p>${personNames(p.authors)}</p><p class="journal">${esc(journalCitation)}${p.publicationNote?.[lang] ? ` · ${esc(p.publicationNote[lang])}` : ''}</p>${journalMetrics(p,lang,t)}<p><span class="contribution">${esc(p.role === 'lead' ? t.lead : t.collaboration)}</span>${link(doiURL(p),`DOI: ${p.doi}`,'doi')}</p></article>`;
 }
 function renderHome(lang, t, prefix) {
   const selected = ['10.1038/s43247-025-03082-7','10.1038/s41597-024-04195-y','10.1007/s11430-025-1844-7'].map(doi => papers.find(p=>p.doi===doi)).filter(p=>p?.featured);
@@ -94,7 +94,7 @@ function renderHome(lang, t, prefix) {
 function heading(title, intro, t) { return `<header class="page-heading"><p class="eyebrow">${t.site}</p><h1>${title}</h1><p class="lead">${intro}</p></header>`; }
 function research(lang,t) {
   const leadFirst = (a,b) => Number(b.role==='lead') - Number(a.role==='lead');
-  const relatedPaper = p => `<li data-paper="${esc(p.id)}" data-role="${p.role}">${link(doiURL(p),p.title)}<small>${esc(p.journal)} · ${p.year}</small><span class="contribution">${esc(p.role==='lead'?t.lead:t.collaboration)}</span>${journalMetrics(p,lang,t)}</li>`;
+  const relatedPaper = p => `<li data-paper="${esc(p.id)}" data-role="${p.role}">${link(doiURL(p),p.title)}<small>${esc(p.journal)} · ${p.year}${p.publicationNote?.[lang] ? ` · ${esc(p.publicationNote[lang])}` : ''}</small><span class="contribution">${esc(p.role==='lead'?t.lead:t.collaboration)}</span>${journalMetrics(p,lang,t)}</li>`;
   return heading(t.researchTitle,t.researchIntro,t)+profile.topics.map((topic,i)=>{
     const selected = topic.papers.map(doi=>{const p=papers.find(p=>p.doi===doi);if(!p)throw new Error(`Missing related DOI: ${doi}`);return p;}).sort(leadFirst);
     const more = papers.filter(p=>p.topics.includes(topic.id)&&!selected.includes(p)).sort((a,b)=>leadFirst(a,b)||b.year-a.year);
@@ -122,7 +122,7 @@ for (const lang of ['en','zh']) {
 <body><a class="skip" href="#main">${t.skip}</a><header class="site-header"><div class="wrap nav-row"><a class="brand" href="index.html">Zhitao Liu <span>刘志涛</span></a><nav class="main-nav" aria-label="${lang==='zh'?'主导航':'Main navigation'}">${routes.map((r,i)=>`<a href="${r}.html"${r===route?' aria-current="page"':''}>${t.nav[i]}</a>`).join('')}</nav><a class="language" href="${alt}" lang="${lang==='zh'?'en':'zh-CN'}" aria-label="${t.langLabel}">${t.language}</a></div></header><main id="main" class="wrap">${renderers[route](lang,t,prefix)}</main><footer class="site-footer"><div class="wrap footer-row"><p>© ${profile.updated.slice(0,4)} ${t.footer}</p><p>${t.updated} ${profile.updated} ${link(profile.github,'GitHub')}${link(`mailto:${profile.email}`,'Email')}</p></div></footer></body></html>`;
     await writeFile(path.join(out,lang==='zh'?'zh':'',`${route}.html`),html);
   }
-  const cv=`# ${t.cvTitle}\n\n${profile.role[lang]}\n\n${profile.institution[lang]}\n\nEmail: ${profile.email}\n\nORCID: ${profile.orcid}\n\n${profile.bio[lang]}\n\n## ${t.career}\n\n${profile.career.map(c=>`- **${c.date} | ${c.title[lang]}** — ${c.place[lang]}. ${c.detail[lang]}`).join('\n')}\n\n## ${t.funding}\n\n${profile.grants.map(g=>`- ${g.date} | ${g.title[lang]} (${(g.status || g.role)[lang]})`).join('\n')}\n\n## ${t.publicationsTitle}\n\n${[...papers].sort((a,b)=>b.year-a.year).map(p=>`- ${p.citation} https://doi.org/${p.doi}`).join('\n\n')}\n\n## ${t.awards}\n\n${profile.awards.map(a=>`- ${a.date} | ${a.title[lang]}`).join('\n')}\n\n## ${t.service}\n\n${t.serviceText}\n\n${profile.reviewJournals.join('; ')}.\n\n${t.updated}: ${profile.updated}\n`;
+  const cv=`# ${t.cvTitle}\n\n${profile.role[lang]}\n\n${profile.institution[lang]}\n\nEmail: ${profile.email}\n\nORCID: ${profile.orcid}\n\n${profile.bio[lang]}\n\n## ${t.career}\n\n${profile.career.map(c=>`- **${c.date} | ${c.title[lang]}** — ${c.place[lang]}. ${c.detail[lang]}`).join('\n')}\n\n## ${t.funding}\n\n${profile.grants.map(g=>`- ${g.date} | ${g.title[lang]} (${(g.status || g.role)[lang]})`).join('\n')}\n\n## ${t.publicationsTitle}\n\n${[...papers].sort((a,b)=>b.year-a.year).map(p=>`- ${p.citation}${p.publicationNote?.[lang] ? ` ${p.publicationNote[lang]}` : ''} https://doi.org/${p.doi}`).join('\n\n')}\n\n## ${t.awards}\n\n${profile.awards.map(a=>`- ${a.date} | ${a.title[lang]}`).join('\n')}\n\n## ${t.service}\n\n${t.serviceText}\n\n${profile.reviewJournals.join('; ')}.\n\n${t.updated}: ${profile.updated}\n`;
   await writeFile(path.join(out,'files',`cv-${lang}.md`),cv);
 }
 await copyFile(path.join(root,'assets','style.css'),path.join(out,'assets','style.css'));

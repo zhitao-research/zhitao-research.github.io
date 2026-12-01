@@ -102,7 +102,9 @@ function research(lang,t) {
 }
 function publicationSummary(lang) {
   const s = publicationStats(papers, journals);
-  const venues = ['Communications Earth & Environment', 'Landscape and Urban Planning', 'Scientific Data'].map(esc).join(', ');
+  const venues = ['Communications Earth & Environment', 'Landscape and Urban Planning', 'Scientific Data']
+    .map(name => `<em>${esc(name)}</em>`).join(lang === 'zh' ? '、' : ', ')
+    + (lang === 'zh' ? '、《中国科学：地球科学》' : ', and 《中国科学：地球科学》');
   const description = lang === 'zh'
     ? `累计发表论文 <strong>${s.total}篇</strong>。在 ${venues} 等期刊，以第一（含共一）或通讯作者发表研究论文 <strong>${s.lead}篇</strong>，其中 JCR Q1 论文 <strong>${s.q1}篇</strong>、中文核心论文 <strong>${s.chineseCore}篇</strong>。`
     : `<strong>${s.total} publications</strong> in total, including <strong>${s.lead} research papers as first (including co-first) or corresponding author</strong> in journals such as ${venues}. Of these ${s.lead} publications, <strong>${s.q1} are in JCR Q1 journals</strong> and <strong>${s.chineseCore} in Chinese core journals</strong>.`;

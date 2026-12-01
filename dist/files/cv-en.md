@@ -14,7 +14,7 @@ I am a postdoctoral researcher in human geography at the Institute of Geographic
 
 - **2025.07 — | Postdoctoral Researcher** — Institute of Geographic Sciences and Natural Resources Research, CAS. Human Geography · Advisor: Prof. Chuanglin Fang
 - **2020.09 — 2025.06 | Ph.D. in Human Geography** — University of Chinese Academy of Sciences / IGSNRR, CAS. Advisor: Prof. Chuanglin Fang
-- **2016.09 — 2020.06 | Bachelor's degree** — Sun Yat-sen University. Human Geography and Urban–Rural Planning
+- **2016.09 — 2020.06 | Bachelor's degree** — Sun Yat-sen University. Human Geography and Urban–Rural Planning · Undergraduate thesis supervisor: Prof. Shaojian Wang
 
 ## Research support
 

@@ -116,6 +116,10 @@
       "detail": {
         "en": "Human Geography and Urban–Rural Planning",
         "zh": "人文地理与城乡规划"
+      },
+      "thesisAdvisor": {
+        "zh": "本科毕业论文指导老师：王少剑教授",
+        "en": "Undergraduate thesis supervisor: Prof. Shaojian Wang"
       }
     }
   ],

@@ -1,6 +1,7 @@
 import { readFile, writeFile, mkdir, copyFile, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { bestQuartile, publicationStats } from './publication-stats.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const readJSON = async name => JSON.parse((await readFile(path.join(root, 'content', name), 'utf8')).replace(/^\uFEFF/, ''));
@@ -66,9 +67,7 @@ function journalMetrics(p, lang, t) {
     const impact = journal.impactFactor;
     badges.push(impact?.value != null ? badge(`IF ${impact.value} · ${impact.year || (lang==='zh'?'年份待核验':'year unverified')}`, impact.source, impact.note?.[lang] || `${impact.year} Journal Impact Factor`) : badge(t.pendingIf));
     if (journal.quartiles?.length) {
-      const latestYear = Math.max(...journal.quartiles.map(q => Number(q.year)));
-      const best = journal.quartiles.filter(q => Number(q.year) === latestYear)
-        .reduce((a,b) => Number(a.quartile.slice(1)) <= Number(b.quartile.slice(1)) ? a : b);
+      const best = bestQuartile(journal);
       badges.push(badge(`JCR ${best.quartile} · ${best.year}`, best.source, lang==='zh'?'最高 JCR 分区':'Highest JCR quartile'));
     } else badges.push(badge(t.pendingJcr));
   } else {
@@ -85,7 +84,7 @@ function paperRow(p, lang, t) {
   return `<article class="pub" id="${esc(p.id)}"><h3>${link(doiURL(p),p.title)}</h3><p>${personNames(p.authors)}</p><p class="journal">${esc(journalCitation)}${p.publicationNote?.[lang] ? ` · ${esc(p.publicationNote[lang])}` : ''}</p>${journalMetrics(p,lang,t)}<p><span class="contribution">${esc(p.role === 'lead' ? t.lead : t.collaboration)}</span>${link(doiURL(p),`DOI: ${p.doi}`,'doi')}</p></article>`;
 }
 function renderHome(lang, t, prefix) {
-  const selected = ['10.1038/s43247-025-03082-7','10.1038/s41597-024-04195-y','10.1007/s11430-025-1844-7'].map(doi => papers.find(p=>p.doi===doi)).filter(p=>p?.featured);
+  const selected = profile.featuredPapers.map(id => papers.find(p=>p.id===id)).filter(p=>p?.featured);
   const otherSelected = papers.filter(p=>p.featured && !selected.includes(p));
   return `<section class="hero"><div><p class="eyebrow">${t.site}</p><h1>${esc(profile.name[lang])}<span>${t.nameAlt}</span></h1><p class="role">${esc(profile.role[lang])}</p><p class="institution">${esc(profile.institution[lang])}</p><p class="intro">${esc(profile.intro[lang])}</p><div class="links">${link('research.html',t.explore,'button')}${link(`mailto:${profile.email}`,t.email,'text-link')}${link(profile.orcid,'ORCID','text-link')}</div></div><aside class="focus-panel"><p class="eyebrow">${t.researchFocus}</p><h2>${t.focusTitle}</h2>${profile.topics.map((topic,i)=>`<div class="focus-item"><span class="number">0${i+1}</span><div><h3>${link(`research.html#topic-${i+1}`,topic.title[lang])}</h3><p>${esc(topic.text[lang])}</p></div></div>`).join('')}</aside></section>
   <section class="section"><div class="section-head"><h2>${t.selected}</h2>${link('publications.html',`${t.allPapers} →`,'text-link')}</div><div class="featured">${[...selected,...otherSelected].map(p=>`<article class="feature"><p class="tag">${p.year} · ${p.doi.includes('s41597') ? (lang==='zh'?'数据论文':'DATA PAPER') : (lang==='zh'?'研究论文':'RESEARCH ARTICLE')}</p><h3>${link(doiURL(p),p.title)}</h3><div class="journal">${esc(p.journal)}</div>${journalMetrics(p,lang,t)}${link(doiURL(p),`${t.readPaper} ↗`,'text-link')}</article>`).join('')}</div></section>
@@ -101,9 +100,21 @@ function research(lang,t) {
     return `<section class="research-block" id="topic-${i+1}"><span class="number">0${i+1}</span><div><h2>${esc(topic.title[lang])}</h2><p>${esc(topic.text[lang])}</p></div><div class="topic-publications"><ul class="related">${selected.map(relatedPaper).join('')}</ul>${more.length?`<details class="more-papers"><summary><span class="when-closed">${t.morePapers} (${more.length})</span><span class="when-open">${t.fewerPapers}</span></summary><ul class="related">${more.map(relatedPaper).join('')}</ul></details>`:''}</div></section>`;
   }).join('');
 }
+function publicationSummary(lang) {
+  const s = publicationStats(papers, journals);
+  const venues = ['Communications Earth & Environment', 'Landscape and Urban Planning', 'Scientific Data'].map(esc).join(', ');
+  const description = lang === 'zh'
+    ? `累计发表论文 <strong>${s.total}篇</strong>。在 ${venues} 等期刊，以第一（含共一）或通讯作者发表论文 <strong>${s.lead}篇</strong>，其中 JCR Q1 论文 <strong>${s.q1}篇</strong>、中文核心论文 <strong>${s.chineseCore}篇</strong>。`
+    : `<strong>${s.total} publications</strong> in total, including <strong>${s.lead} as first (including co-first) or corresponding author</strong> in journals such as ${venues}. Of these ${s.lead} publications, <strong>${s.q1} are in JCR Q1 journals</strong> and <strong>${s.chineseCore} in Chinese core journals</strong>.`;
+  const q1Years = [...new Set(papers.filter(p=>p.role==='lead').map(p=>bestQuartile(journals[p.journal])).filter(q=>q?.quartile==='Q1').map(q=>q.year))].sort().join(' / ');
+  const note = lang === 'zh'
+    ? `按本页书目统计，含已在线发表论文；同一研究的中英文版本分别计入，不代表独立研究数量。Q1及中文核心数量均为上述第一／通讯作者论文的子集。JCR按各期刊已记录的最近年份及最高学科分区统计（${q1Years}），并非逐篇按发表年份回溯认定；部分指标来源为公开二手目录。中文核心按北大《中文核心期刊要目总览》2023版认定。`
+    : `Counts follow this bibliography and include online-first publications. Chinese and English versions are counted separately and do not represent distinct studies. Q1 and Chinese-core counts refer only to first/corresponding-author publications. JCR uses each journal’s latest recorded year and highest subject quartile (${q1Years}), rather than the paper’s publication-year classification; some records rely on public secondary sources. Chinese core status follows the 2023 Peking University core-journal catalogue.`;
+  return `<section class="publication-summary" aria-label="${lang==='zh'?'论文统计':'Publication statistics'}"><p>${description}</p><details><summary>${lang==='zh'?'统计口径与来源':'Counting method and sources'}</summary><p>${note} ${link('https://www.zzhc.edu.cn/tsg/info/1617/9546.htm',lang==='zh'?'查看中文核心目录':'Chinese core catalogue')} ${lang==='zh'?'各期刊JCR来源见下方论文条目的指标链接。':'JCR sources are linked in the journal badges below.'}</p></details></section>`;
+}
 function publications(lang,t) {
   const years = [...new Set(papers.map(p=>p.year))].sort((a,b)=>b-a);
-  return heading(t.publicationsTitle,t.publicationsIntro,t)+`<div class="note"><p>${t.publicationNote}</p></div><div class="publication-layout"><nav class="year-index" aria-label="${t.browseYear}"><p>${t.browseYear}</p>${years.map(year=>link(`#year-${year}`,year)).join('')}</nav><div>${years.map(year=>`<section class="year-group" id="year-${year}"><h2>${year}</h2>${papers.filter(p=>p.year===year).map(p=>paperRow(p,lang,t)).join('')}</section>`).join('')}</div></div>`;
+  return heading(t.publicationsTitle,t.publicationsIntro,t)+publicationSummary(lang)+`<div class="note"><p>${t.publicationNote}</p></div><div class="publication-layout"><nav class="year-index" aria-label="${t.browseYear}"><p>${t.browseYear}</p>${years.map(year=>link(`#year-${year}`,year)).join('')}</nav><div>${years.map(year=>`<section class="year-group" id="year-${year}"><h2>${year}</h2>${papers.filter(p=>p.year===year).map(p=>paperRow(p,lang,t)).join('')}</section>`).join('')}</div></div>`;
 }
 function about(lang,t,prefix) {
   return heading(t.aboutTitle,t.aboutIntro,t)+`<div class="about-layout"><div><p class="intro">${esc(profile.bio[lang])}</p><section><h2>${t.career}</h2><ol class="timeline">${profile.career.map(c=>`<li><time>${esc(c.date)}</time><h3>${esc(c.title[lang])}</h3><p>${esc(c.place[lang])}</p><p>${esc(c.detail[lang])}</p></li>`).join('')}</ol></section><section id="funding"><h2>${t.funding}</h2><div class="grant-grid">${profile.grants.map(g=>`<article class="grant"><p>${esc(g.date)}</p><h3>${esc(g.title[lang])}</h3><p>${esc((g.status || g.role)[lang])}</p></article>`).join('')}</div></section><section><h2>${t.awards}</h2><ul class="award-list">${profile.awards.map(a=>`<li><time>${esc(a.date)}</time>${esc(a.title[lang])}</li>`).join('')}</ul></section><section><h2>${t.service}</h2><p>${t.serviceText}</p><ul class="service-list">${profile.reviewJournals.map(j=>`<li>${esc(j)}</li>`).join('')}</ul></section></div><aside><div class="contact-card"><h2>${t.contact}</h2><p>${esc(profile.institution[lang])}</p><p>${link(`mailto:${profile.email}`,profile.email)}</p><div class="links">${link(profile.orcid,'ORCID ↗')}${link(profile.researchgate,'ResearchGate ↗')}${link(profile.github,'GitHub ↗')}</div></div></aside></div>`;

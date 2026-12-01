@@ -8,7 +8,7 @@
     "doi": "10.1016/j.landurbplan.2026.105807",
     "citation": "Liu, Z., Fang, C., Guan, L., Huang, S., Liu, M., Chen, Z., & Li, Y. (2027). Spatiotemporal patterns and structural pathways of area-efficiency dynamics in global urban and rural settlements. Landscape and Urban Planning, 278, 105807.",
     "role": "lead",
-    "featured": false,
+    "featured": true,
     "topics": [
       "settlements"
     ],
@@ -28,7 +28,7 @@
     "role": "lead",
     "featured": false,
     "topics": [
-      "settlements"
+      "sustainability"
     ]
   },
   {
@@ -82,7 +82,7 @@
     "doi": "10.1016/j.geosus.2023.11.002",
     "citation": "Fang, C., & Liu, Z.* (2024). Earth vitality: An integrated framework for tracking Earth sustainability. Geography and Sustainability, 5(1), 96–107.",
     "role": "lead",
-    "featured": false,
+    "featured": true,
     "topics": [
       "sustainability"
     ]
@@ -96,7 +96,7 @@
     "doi": "10.1016/j.eiar.2023.107266",
     "citation": "Liu, Z., Fang, C., Liao, X., Fan, R., Sun, B., & Mu, X. (2023). Adaptation and adaptability: Deciphering urban resilience from the evolutionary perspective. Environmental Impact Assessment Review, 103, 107266.",
     "role": "lead",
-    "featured": false,
+    "featured": true,
     "topics": [
       "sustainability"
     ]

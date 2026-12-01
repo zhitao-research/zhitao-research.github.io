@@ -375,6 +375,16 @@
           "zh": "核心库"
         },
         "source": "https://sciencechina.cn/scichina2/style/sourcelist25_26.pdf"
+      },
+      {
+        "name": "北大中文核心",
+        "edition": "2023",
+        "status": {
+          "zh": "收录",
+          "en": "Indexed"
+        },
+        "source": "https://www.zzhc.edu.cn/tsg/info/1617/9546.htm",
+        "checkedAt": "2026-12-01"
       }
     ]
   },
@@ -399,6 +409,16 @@
           "zh": "来源期刊"
         },
         "source": "https://www.geog.com.cn/CN/column/column15.shtml"
+      },
+      {
+        "name": "北大中文核心",
+        "edition": "2023",
+        "status": {
+          "zh": "收录",
+          "en": "Indexed"
+        },
+        "source": "https://www.zzhc.edu.cn/tsg/info/1617/9546.htm",
+        "checkedAt": "2026-12-01"
       }
     ]
   },

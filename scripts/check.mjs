@@ -8,6 +8,9 @@ const papers=JSON.parse((await readFile(path.join(root,'content/publications.jso
 const profile=JSON.parse(await readFile(path.join(root,'content/profile.json'),'utf8'));
 const journals=JSON.parse(await readFile(path.join(root,'content/journals.json'),'utf8'));
 const topicIds=profile.topics.map(t=>t.id);
+assert.equal(profile.featuredPapers.length,6,'Expected six homepage publications');
+assert.equal(new Set(profile.featuredPapers).size,6);
+assert.deepEqual([...profile.featuredPapers].sort(),papers.filter(p=>p.featured).map(p=>p.id).sort());
 assert.equal(new Set(papers.map(p=>p.doi.toLowerCase())).size,papers.length,'Duplicate DOIs');
 assert.equal(new Set(papers.map(p=>p.id)).size,papers.length,'Duplicate paper IDs');
 for(const p of papers){for(const key of ['id','title','authors','year','journal','doi','citation','role'])assert.ok(p[key],`Missing ${key}`);assert.match(p.doi,/^10\.\d{4,9}\/\S+$/);assert.ok(['lead','collaborator'].includes(p.role));assert.ok(Number.isInteger(p.year));}
@@ -53,6 +56,11 @@ for(const locale of ['','zh/']){
   assert.equal((html.match(/class="pub"/g)||[]).length,papers.length);
   for(const p of papers)assert.ok(html.includes(`id="${p.id}"`));
   assert.equal((html.match(/class="journal-metrics"/g)||[]).length,papers.length);
+  const leadArticles=[...html.matchAll(/<article class="pub"[\s\S]*?<\/article>/g)].map(m=>m[0]).filter(a=>a.includes(locale?'第一 / 通讯作者':'First / corresponding author'));
+  const counts=[papers.length,leadArticles.length,leadArticles.filter(a=>a.includes('>JCR Q1 ·')).length,leadArticles.filter(a=>a.includes('>北大中文核心')).length];
+  const summary=html.split('class="publication-summary"')[1].split('</section>')[0];
+  const displayed=[...summary.matchAll(/<strong>(\d+)/g)].map(m=>Number(m[1]));
+  assert.deepEqual(displayed,counts,'Summary counts must match the displayed bibliography and author-role subset');
   for (const p of papers) {
     const article=html.split(`id="${p.id}"`)[1].split('</article>')[0];
     const quartiles=journals[p.journal].quartiles;
@@ -94,6 +102,14 @@ for(const locale of ['','zh/']){
   assert.equal((about.match(/class="grant"/g)||[]).length,profile.grants.length);
   assert.ok(about.indexOf('id="funding"')<about.indexOf(locale?'<h2>部分荣誉</h2>':'<h2>Selected honours</h2>'),'Funding precedes honours');
   const home=await readFile(path.join(out,locale,'index.html'),'utf8');
+  assert.equal((home.match(/class="feature"/g)||[]).length,6);
+  const featured=home.split('class="featured"')[1].split('</section>')[0];
+  let lastPosition=-1;
+  for(const id of profile.featuredPapers){
+    const position=featured.indexOf(papers.find(p=>p.id===id).doi);
+    assert.ok(position>lastPosition,'Homepage publication order must match profile');
+    lastPosition=position;
+  }
   for(const topic of profile.topics)assert.ok(home.includes(topic.title[locale?'zh':'en'].replaceAll('&','&amp;')),'Home and Research share topic names');
   assert.ok(about.includes(locale?'<h1>教育背景与学术经历</h1>':'<h1>Background & experience</h1>'));
   assert.ok(!/Download public CV|下载公开版简历|根据2026年9月个人简历记录|as recorded in my September 2026 CV/.test(about));

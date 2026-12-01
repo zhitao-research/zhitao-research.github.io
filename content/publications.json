@@ -10,8 +10,7 @@
     "role": "lead",
     "featured": false,
     "topics": [
-      "settlements",
-      "sustainability"
+      "settlements"
     ],
     "publicationNote": {
       "zh": "已在线发表；卷期时间：2027年2月。",
@@ -29,8 +28,7 @@
     "role": "lead",
     "featured": false,
     "topics": [
-      "settlements",
-      "sustainability"
+      "settlements"
     ]
   },
   {
@@ -128,8 +126,7 @@
     "role": "lead",
     "featured": false,
     "topics": [
-      "ecology",
-      "sustainability"
+      "ecology"
     ]
   },
   {
@@ -227,7 +224,6 @@
     "role": "collaborator",
     "featured": false,
     "topics": [
-      "settlements",
       "sustainability"
     ]
   },
@@ -242,8 +238,7 @@
     "role": "collaborator",
     "featured": false,
     "topics": [
-      "ecology",
-      "sustainability"
+      "ecology"
     ]
   },
   {
@@ -313,7 +308,6 @@
     "role": "collaborator",
     "featured": false,
     "topics": [
-      "settlements",
       "sustainability"
     ]
   },
@@ -342,7 +336,6 @@
     "role": "collaborator",
     "featured": false,
     "topics": [
-      "settlements",
       "ecology"
     ]
   },
@@ -385,7 +378,6 @@
     "role": "collaborator",
     "featured": false,
     "topics": [
-      "settlements",
       "sustainability"
     ]
   }

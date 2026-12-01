@@ -92,4 +92,4 @@ ORCID: https://orcid.org/0000-0003-0823-076X
 
 Nature; Scientific Data; Environmental Impact Assessment Review; Habitat International; Journal of Cleaner Production; Applied Geography; iScience; Finance Research Letters; Environmental and Sustainability Indicators; Transport Policy; Journal of Asian Economics; Research in Transportation Economics; Sustainable Cities and Society; Trees, Forests and People.
 
-内容更新: 2026-11-30
+内容更新: 2026-12-01

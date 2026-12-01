@@ -3,7 +3,7 @@
     "en": "Zhitao Liu",
     "zh": "刘志涛"
   },
-  "updated": "2026-11-30",
+  "updated": "2026-12-01",
   "sourceUpdated": "2026-09-10",
   "email": "liuzt.20b@igsnrr.ac.cn",
   "github": "https://github.com/zhitao-research",
@@ -28,27 +28,27 @@
   "topics": [
     {
       "title": {
-        "en": "Urban & rural settlements",
-        "zh": "城乡聚落演变"
+        "zh": "城乡聚落演变与土地利用",
+        "en": "Settlement dynamics & land use"
       },
       "text": {
-        "en": "Mapping settlement patterns and comparing the spatial and temporal dynamics of urban and rural expansion.",
-        "zh": "识别城乡聚落空间格局，比较城市与乡村扩张的时空特征及响应机制。"
+        "zh": "识别城乡聚落空间格局，研究扩张与收缩过程、空间形态及土地利用效率。",
+        "en": "Mapping urban and rural settlements and examining expansion, shrinkage, spatial form and land-use efficiency."
       },
       "papers": [
-        "10.1038/s41597-024-04195-y",
-        "10.11821/dlxb202604006"
+        "10.1016/j.landurbplan.2026.105807",
+        "10.1038/s41597-024-04195-y"
       ],
       "id": "settlements"
     },
     {
       "title": {
-        "en": "Land change & ecological impacts",
-        "zh": "土地变化与生态环境效应"
+        "zh": "城乡发展的资源环境效应",
+        "en": "Resource & environmental impacts of urban–rural development"
       },
       "text": {
-        "en": "Understanding how settlement expansion affects biodiversity, ecosystem services and the ecological environment.",
-        "zh": "理解聚落扩张对生物多样性、生态系统服务和生态环境的影响，探索级联耦合机制。"
+        "zh": "理解城乡发展与生态系统、生物多样性、环境污染及资源消耗的关系，探索级联耦合机制。",
+        "en": "Understanding how urban and rural development relates to ecosystems, biodiversity, pollution and resource use, including cascading interactions."
       },
       "papers": [
         "10.1038/s43247-025-03082-7",
@@ -58,12 +58,12 @@
     },
     {
       "title": {
-        "en": "Resilience & sustainability",
-        "zh": "韧性与可持续发展"
+        "zh": "城乡协调、韧性与可持续性",
+        "en": "Urban–rural coordination, resilience & sustainability"
       },
       "text": {
-        "en": "Exploring urban resilience, environmental governance and integrated frameworks for tracking sustainability.",
-        "zh": "研究城市韧性与环境治理，探索追踪地球可持续性的综合分析框架。"
+        "zh": "研究城乡融合与发展差距、城镇化协调和系统适应能力，探索综合可持续性评价框架。",
+        "en": "Examining urban–rural integration and disparities, coordinated urbanization, adaptive capacity and frameworks for assessing sustainability."
       },
       "papers": [
         "10.1016/j.geosus.2023.11.002",

@@ -12,7 +12,7 @@ assert.equal(new Set(papers.map(p=>p.doi.toLowerCase())).size,papers.length,'Dup
 assert.equal(new Set(papers.map(p=>p.id)).size,papers.length,'Duplicate paper IDs');
 for(const p of papers){for(const key of ['id','title','authors','year','journal','doi','citation','role'])assert.ok(p[key],`Missing ${key}`);assert.match(p.doi,/^10\.\d{4,9}\/\S+$/);assert.ok(['lead','collaborator'].includes(p.role));assert.ok(Number.isInteger(p.year));}
 for(const p of papers){
-  assert.ok(p.topics?.length,`Missing topic: ${p.id}`);
+  assert.equal(p.topics?.length,1,`Expected one primary topic: ${p.id}`);
   assert.ok(p.topics.every(t=>topicIds.includes(t)),`Unknown topic: ${p.id}`);
   const journal=journals[p.journal];assert.ok(journal,`Missing journal metadata: ${p.journal}`);
   if(journal.language==='en'){
@@ -68,8 +68,8 @@ for(const locale of ['','zh/']){
   const cofirst=html.split('id="p03"')[1].split('</article>')[0];
   assert.ok(cofirst.includes('<strong>Liu, Z.</strong>#, Huang, S.#'),'Missing co-first author markers');
   const research=await readFile(path.join(out,locale,'research.html'),'utf8');
-  assert.ok(research.includes(locale?'国家自然科学基金青年项目（C）':'Young Scientists Fund (Category C)'));
-  assert.ok(research.includes(locale?'2027年启动':'Starts in 2027'));
+  assert.ok(!research.includes('class="grant-grid"'),'Funding belongs on About');
+  assert.equal((research.match(/data-paper=/g)||[]).length,papers.length,'Each paper appears once on Research');
   assert.equal((research.match(/<details class="more-papers">/g)||[]).length,3);
   assert.ok(!/<details[^>]*\bopen\b/.test(research),'Extra publications must start collapsed');
   for(const [i,topic] of profile.topics.entries()){
@@ -89,6 +89,12 @@ for(const locale of ['','zh/']){
     assert.equal((section.match(/class="contribution"/g)||[]).length,expected.length);
   }
   const about=await readFile(path.join(out,locale,'about.html'),'utf8');
+  assert.ok(about.includes(locale?'国家自然科学基金青年项目（C）':'Young Scientists Fund (Category C)'));
+  assert.ok(about.includes(locale?'2027年启动':'Starts in 2027'));
+  assert.equal((about.match(/class="grant"/g)||[]).length,profile.grants.length);
+  assert.ok(about.indexOf('id="funding"')<about.indexOf(locale?'<h2>部分荣誉</h2>':'<h2>Selected honours</h2>'),'Funding precedes honours');
+  const home=await readFile(path.join(out,locale,'index.html'),'utf8');
+  for(const topic of profile.topics)assert.ok(home.includes(topic.title[locale?'zh':'en'].replaceAll('&','&amp;')),'Home and Research share topic names');
   assert.ok(about.includes(locale?'<h1>教育背景与学术经历</h1>':'<h1>Background & experience</h1>'));
   assert.ok(!/Download public CV|下载公开版简历|根据2026年9月个人简历记录|as recorded in my September 2026 CV/.test(about));
   if(locale)assert.ok(!about.includes('表扬'));

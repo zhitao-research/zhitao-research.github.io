@@ -35,7 +35,9 @@ const translations = {
     metricsLabel: 'Journal metrics and indexing', pendingJcr: 'JCR quartile: verification pending', pendingIf: 'Impact factor: verification pending',
     aboutTitle: 'About me', aboutIntro: 'Human geography · Chinese Academy of Sciences', career: 'Education & appointments', awards: 'Selected honours', service: 'Academic service',
     serviceText: 'Journal reviewer for the following journals.', contact: 'Contact', updated: 'Content updated',
-    footer: 'Zhitao Liu · Human Geography', cvTitle: 'Zhitao Liu — Public academic CV'
+    discipline: 'Human Geography', cvTitle: 'Zhitao Liu — Public academic CV',
+    copyright: '. All rights reserved for original website content.',
+    publicationRights: 'Publications and research figures are subject to their respective licensing terms.'
   },
   zh: {
     nav: ['首页', '研究方向', '学术论文', '关于我'],
@@ -51,7 +53,9 @@ const translations = {
     metricsLabel: '期刊指标与收录', pendingJcr: 'JCR 分区待核验', pendingIf: '影响因子待核验',
     aboutTitle: '关于我', aboutIntro: '人文地理学 · 中国科学院', career: '教育与工作经历', awards: '部分荣誉', service: '学术服务',
     serviceText: '担任以下期刊审稿人。', contact: '联系我', updated: '内容更新',
-    footer: '刘志涛 · 人文地理学', cvTitle: '刘志涛｜公开版学术简历'
+    discipline: '人文地理学', cvTitle: '刘志涛｜公开版学术简历',
+    copyright: '。本站原创内容保留所有权利。',
+    publicationRights: '论文及科研图件的使用须遵循原出版物的许可协议。'
   }
 };
 const link = (href, text, cls = '') => `<a href="${esc(href)}"${cls ? ` class="${cls}"` : ''}>${esc(text)}</a>`;
@@ -265,7 +269,13 @@ for (const lang of ['en','zh']) {
     const person={ '@context':'https://schema.org','@type':'Person',name:'Zhitao Liu',alternateName:'刘志涛',url:base,email:profile.email,jobTitle:'Postdoctoral Researcher',affiliation:{'@type':'Organization',name:profile.institution.en},sameAs:[profile.orcid,profile.researchgate,profile.github] };
     const html=`<!doctype html>
 <html lang="${lang==='zh'?'zh-CN':'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><meta name="color-scheme" content="light"><meta name="theme-color" content="#142b3b"><link rel="canonical" href="${url}"><link rel="alternate" hreflang="en" href="${base}/${route==='index'?'':route+'.html'}"><link rel="alternate" hreflang="zh-CN" href="${base}/zh/${route==='index'?'':route+'.html'}"><link rel="alternate" hreflang="x-default" href="${base}/${route==='index'?'':route+'.html'}"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,${encodeURIComponent(favicon)}"><link rel="stylesheet" href="${prefix}assets/style.css"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${url}"><meta property="og:type" content="website"><meta property="og:locale" content="${lang==='zh'?'zh_CN':'en_US'}">${route==='index'?`<script type="application/ld+json">${JSON.stringify(person).replace(/</g,'\\u003c')}</script>`:''}<script src="${prefix}assets/site.js" defer></script></head>
-<body><a class="skip" href="#main">${t.skip}</a><header class="site-header"><div class="wrap nav-row"><a class="brand" href="index.html">${brandMark}Zhitao Liu <span>刘志涛</span></a><nav class="main-nav" aria-label="${lang==='zh'?'主导航':'Main navigation'}">${routes.map((r,i)=>`<a href="${r}.html"${r===route?' aria-current="page"':''}>${t.nav[i]}</a>`).join('')}</nav><a class="language" href="${alt}" lang="${lang==='zh'?'en':'zh-CN'}" aria-label="${t.langLabel}">${t.language}</a></div></header><main id="main" class="wrap">${renderers[route](lang,t,prefix)}</main><footer class="site-footer"><div class="wrap footer-row"><p>© ${profile.updated.slice(0,4)} ${t.footer}</p><p>${t.updated} ${profile.updated} ${link(profile.github,'GitHub')}${link(`mailto:${profile.email}`,'Email')}</p></div></footer></body></html>`;
+<body><a class="skip" href="#main">${t.skip}</a><header class="site-header"><div class="wrap nav-row"><a class="brand" href="index.html">${brandMark}Zhitao Liu <span>刘志涛</span></a><nav class="main-nav" aria-label="${lang==='zh'?'主导航':'Main navigation'}">${routes.map((r,i)=>`<a href="${r}.html"${r===route?' aria-current="page"':''}>${t.nav[i]}</a>`).join('')}</nav><a class="language" href="${alt}" lang="${lang==='zh'?'en':'zh-CN'}" aria-label="${t.langLabel}">${t.language}</a></div></header><main id="main" class="wrap">${renderers[route](lang,t,prefix)}</main>
+<footer class="site-footer">
+  <div class="wrap footer-row">
+    <p>© ${profile.updated.slice(0,4)} ${esc(profile.name[lang])}${t.copyright}<br>${t.publicationRights}</p>
+    <p>${t.discipline} · ${t.updated} ${profile.updated}<br>${link(profile.github,'GitHub')} ${link(`mailto:${profile.email}`,'Email')}</p>
+  </div>
+</footer></body></html>`;
     await writeFile(path.join(out,lang==='zh'?'zh':'',`${route}.html`),html);
   }
   const cv=`# ${t.cvTitle}\n\n${profile.role[lang]}\n\n${profile.institution[lang]}\n\nEmail: ${profile.email}\n\nORCID: ${profile.orcid}\n\n${profile.bio[lang]}\n\n## ${t.career}\n\n${profile.career.map(c=>`- **${c.date} | ${c.title[lang]}** — ${c.place[lang]}. ${c.detail[lang]}${c.thesisAdvisor ? ` · ${c.thesisAdvisor[lang]}` : ''}`).join('\n')}\n\n## ${t.funding}\n\n${profile.grants.map(g=>`- ${g.date} | ${g.title[lang]} (${(g.status || g.role)[lang]})`).join('\n')}\n\n## ${t.publicationsTitle}\n\n${[...papers].sort((a,b)=>b.year-a.year).map(p=>`- ${p.citation}${p.publicationNote?.[lang] ? ` ${p.publicationNote[lang]}` : ''} https://doi.org/${p.doi}`).join('\n\n')}\n\n## ${t.awards}\n\n${profile.awards.map(a=>`- ${a.date} | ${a.title[lang]}`).join('\n')}\n\n## ${t.service}\n\n${t.serviceText}\n\n${profile.reviewJournals.join('; ')}.\n\n${t.updated}: ${profile.updated}\n`;

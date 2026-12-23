@@ -49,6 +49,13 @@ for(const file of files){
   assert.ok(!content.includes('resources.html'),'Retired page is still linked');
   assert.ok(!/官网收录说明|publisher listing/.test(content),'Removed indexing suffix returned');
   assert.match(content,/<html lang="(?:en|zh-CN)"/);
+  if(path.basename(file)!=='404.html'){
+    const zh=path.basename(path.dirname(file))==='zh';
+    const footer=content.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1] ?? '';
+    assert.ok(footer.includes(`© ${profile.updated.slice(0,4)} ${profile.name[zh?'zh':'en']}`),`Missing copyright owner: ${file}`);
+    assert.ok(footer.includes(zh?'本站原创内容保留所有权利。':'All rights reserved for original website content.'),`Missing original content notice: ${file}`);
+    assert.ok(footer.includes(zh?'论文及科研图件的使用须遵循原出版物的许可协议。':'Publications and research figures are subject to their respective licensing terms.'),`Missing publication license notice: ${file}`);
+  }
   const ids=[...content.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length,`Duplicate IDs: ${file}`);
   for(const match of content.matchAll(/(?:href|src)="([^"]+)"/g)){
     const href=match[1];if(/^(https?:|mailto:|data:)/.test(href))continue;

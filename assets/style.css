@@ -187,8 +187,9 @@ time{font-size:14px;font-variant-numeric:tabular-nums}
 .service-list{columns:2;column-gap:30px;color:var(--muted);font-size:15px;margin-top:13px}
 .service-list li{break-inside:avoid;padding:5px 0}
 .site-footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:14px}
-.footer-row{flex-wrap:wrap}
-.footer-row a{margin-left:18px}
+.footer-row{align-items:start;line-height:1.8;text-wrap:pretty}
+.footer-row p:last-child{flex:none;text-align:right}
+.footer-row a+a{margin-left:14px}
 @media(max-width:1040px){
   .stats{font-size:15px;grid-template-columns:1fr auto 3.55fr}
   .stat-lead{grid-template-columns:1.05fr 1fr}
@@ -282,8 +283,7 @@ time{font-size:14px;font-variant-numeric:tabular-nums}
   .about-layout .intro{margin-bottom:20px}
   .award-list li{grid-template-columns:1fr;gap:4px}
   .footer-row{display:block}
-  .footer-row p+p{margin-top:6px}
-  .footer-row a{margin-left:10px}
+  .footer-row p:last-child{margin-top:10px;text-align:left}
 }
 @media(max-width:620px){
   .featured{grid-template-columns:1fr}

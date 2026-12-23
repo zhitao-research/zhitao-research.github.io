@@ -12,7 +12,7 @@
 | 添加论文或修改论文信息 | `content/publications.json` |
 | 期刊 IF、JCR 分区、Nature Portfolio 归属及中文数据库收录 | `content/journals.json` |
 | 配色、字号与排版 | `assets/style.css` |
-| 代表作科研图 | `assets/figures/` 下的 PNG 或 JPG |
+| 代表作科研图 | `assets/figures/` 下的 PNG 或 JPG 原图和 WebP 展示图 |
 | 图片放大、论文筛选和列表收起 | `assets/site.js` |
 | 栏目结构、界面翻译和页面生成方式 | `scripts/build.mjs` |
 
@@ -42,7 +42,9 @@
 
 对 `lead` 论文，按署名填写 `authorship`，第一作者用 `first`，共同第一作者用 `cofirst`（姓名后保留 `#`），通讯作者用 `corresponding`（姓名后保留 `*`）。合作论文省略该字段。
 
-首页代表作按展示语言填写主题 `highlight` 和图号与说明 `figure`，`figure.file` 填论文 ID 加 `.png` 或 `.jpg`。更换同一张图的高清版时，覆盖 `assets/figures/` 中的同名文件并重新构建。换图时同步更新图号和说明。页面按原比例完整显示图片。
+首页代表作按展示语言填写主题 `highlight` 和图号与说明 `figure`。`figure.file` 填论文 ID 加 `.png` 或 `.jpg`，供放大和原尺寸查看。`figure.preview` 填同 ID 的 `.webp`，仅供首页卡片使用。展示图使用 37∶20 白色画幅，保留完整图件，按原比例居中，最窄白边约为画幅高度的 5%。建议控制在 500 KB 以内。
+
+更换原图时同步替换展示图，核对图号和说明后重新构建。若暂时没有新版展示图，删除这篇论文的 `figure.preview` 字段，首页会直接使用原图。
 
 同一研究如有不同语种的论文，在默认条目上用 `editions` 指向对应的论文 ID。例如 `p01` 的 `"editions": { "zh": "p10" }` 让中文首页和研究方向页优先展示中文论文及其图片和期刊信息。另一个版本在研究方向页的折叠列表中保留，学术论文页保留两条书目。
 

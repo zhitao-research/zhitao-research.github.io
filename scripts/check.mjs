@@ -132,8 +132,19 @@ for(const locale of ['','zh/']){
     const paper=papers.find(p=>p.id===id);
     assert.ok(paper.highlight?.[lang] && paper.figure?.[lang],'Missing localized highlight or caption: '+id);
     assert.ok(cards[i].includes(paper.doi),'Homepage publication order must match profile');
-    const src=(locale?'../':'')+'assets/figures/'+paper.figure.file;
-    assert.ok(cards[i].includes('src="'+src+'"') && cards[i].includes('href="'+src+'"'),'Mismatched preview or enlarged figure: '+id);
+    const folder=(locale?'../':'')+'assets/figures/';
+    const {file,preview=file}=paper.figure;
+    assert.ok(cards[i].includes('<img src="'+folder+preview+'"') && cards[i].includes('href="'+folder+file+'"'),'Mismatched preview or enlarged figure: '+id);
+    if(preview!==file){
+      const dir=path.join(out,'assets','figures');
+      const bytes=await readFile(path.join(dir,preview));
+      assert.ok(bytes.length<(await stat(path.join(dir,file))).size,'Preview larger than original: '+id);
+      assert.equal(bytes.toString('ascii',8,12),'WEBP');
+      const lossless=bytes.toString('ascii',12,16)==='VP8L';
+      const width=lossless ? (bytes.readUInt16LE(21)&0x3fff)+1 : bytes.readUInt16LE(26)&0x3fff;
+      const height=lossless ? ((bytes.readUInt32LE(21)>>>14)&0x3fff)+1 : bytes.readUInt16LE(28)&0x3fff;
+      assert.ok(width>0 && width*20===height*37,'Expected a 1.85:1 preview: '+id);
+    }
     assert.ok(!cards[i].includes('undefined'),'Missing homepage metadata: '+id);
   }
   const coupling=cards.find(card=>card.includes(locale?'10.1360/SSTe-2025-0278':'10.1007/s11430-025-1844-7'));

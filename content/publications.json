@@ -22,6 +22,7 @@
     },
     "figure": {
       "file": "p27.png",
+      "preview": "p27.webp",
       "zh": "图 5 · 2000 年与 2020 年全球城乡聚落面积的空间分布及其不均衡性",
       "en": "Fig. 5 · Spatial inequality in the distribution of urban and rural settlement area worldwide in 2000 and 2020"
     },
@@ -61,6 +62,7 @@
     },
     "figure": {
       "file": "p01.jpg",
+      "preview": "p01.webp",
       "en": "Fig. 4 · Multiple levels, transboundary effects, time lags and latency in cascading coupling"
     },
     "authorship": "first"
@@ -84,6 +86,7 @@
     },
     "figure": {
       "file": "p02.jpg",
+      "preview": "p02.webp",
       "zh": "图 3 · 与全球城乡聚落演变相关的生物多样性下降率及局部放大图",
       "en": "Fig. 3 · Biodiversity decline associated with urban and rural settlement dynamics, with regional detail"
     },
@@ -108,6 +111,7 @@
     },
     "figure": {
       "file": "p03.png",
+      "preview": "p03.webp",
       "zh": "图 7 · 2000—2020 年亚洲和非洲五座城市中 GURS 与六套参考数据集的对比",
       "en": "Fig. 7 · Comparison of GURS with six reference datasets in five cities across Asia and Africa, 2000–2020"
     },
@@ -132,6 +136,7 @@
     },
     "figure": {
       "file": "p04.jpg",
+      "preview": "p04.webp",
       "zh": "图 2 · 地球活力框架，改编自 Griggs 等（2013）的统一框架",
       "en": "Fig. 2 · Earth vitality framework, adapted from the unified framework of Griggs et al. (2013)"
     },
@@ -156,6 +161,7 @@
     },
     "figure": {
       "file": "p05.png",
+      "preview": "p05.webp",
       "zh": "图 1 · 城市演化韧性框架中适应与适应能力的协同与权衡",
       "en": "Fig. 1 · Synergies and trade-offs between adaptation and adaptability in the urban evolutionary resilience framework"
     },
@@ -233,6 +239,7 @@
     },
     "figure": {
       "file": "p10.png",
+      "preview": "p10.webp",
       "zh": "图 1 · 城乡聚落与生态环境级联耦合的理论模型"
     },
     "citation": "刘志涛、方创琳、关洛桐、刘梦航（2026）。城乡聚落与生态环境级联耦合的理论解析。《中国科学：地球科学》，56(5)，1738–1752。",

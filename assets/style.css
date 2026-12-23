@@ -68,12 +68,12 @@ button{background:none;border:0;padding:0}
 .featured{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
 .feature{display:flex;flex-direction:column;background:white;border:1px solid var(--line);border-radius:7px;overflow:hidden}
 .figure-link{position:relative;display:block;aspect-ratio:1.85;background:#fff;border-bottom:1px solid var(--line);cursor:zoom-in}
-.figure-link img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:12px}
-.figure-link span{position:absolute;bottom:9px;right:9px;display:grid;place-items:center;border-radius:4px;background:#fffffff2;border:1px solid var(--line);width:30px;height:30px}
+.figure-link img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.figure-link span{position:absolute;top:calc(100% + 16px);right:20px;display:grid;place-items:center;border-radius:4px;background:#fff;border:1px solid var(--line);width:30px;height:30px}
 .figure-link:hover span,.figure-link:focus-visible span{color:white;background:var(--ink)}
 .figure-link:focus-visible{outline-offset:-4px}
 .feature-copy{display:flex;flex-direction:column;padding:20px 22px 22px;flex:1}
-.byline{font-size:14px;margin-bottom:8px}
+.byline{font-size:14px;margin-bottom:8px;padding-right:36px}
 .feature h3{font-size:20px}
 .original-title{font:17px/1.45 var(--serif);margin:9px 0 20px;color:#405563;text-wrap:pretty}
 .journal{font-size:15px;line-height:1.5;color:var(--muted)}

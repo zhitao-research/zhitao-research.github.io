@@ -111,15 +111,17 @@ function paperRow(p, lang, t) {
 }
 
 function feature(p,lang,t,prefix) {
-  const file = p.figure.file;
+  const { file, preview = file } = p.figure;
   if (![p.id+'.jpg',p.id+'.png'].includes(file)) throw new Error('Invalid figure filename: '+file);
+  if (preview !== file && preview !== p.id+'.webp') throw new Error('Invalid preview filename: '+preview);
   figureFiles.add(file);
-  const src = `${prefix}assets/figures/${file}`;
+  figureFiles.add(preview);
+  const folder = `${prefix}assets/figures/`;
   const subject = esc(p.highlight[lang]);
   const zoom = lang==='zh'?'放大查看':'Enlarge figure';
   return `<article class="feature">
-    <a class="figure-link" href="${src}" aria-label="${zoom} · ${subject}">
-      <img src="${src}" alt="${esc(p.figure[lang])}" loading="lazy" decoding="async">
+    <a class="figure-link" href="${folder}${file}" aria-label="${zoom} · ${subject}">
+      <img src="${folder}${preview}" alt="${esc(p.figure[lang])}" loading="lazy" decoding="async">
       <span>${icon('expand')}</span>
     </a>
     <div class="feature-copy">
@@ -155,7 +157,7 @@ function renderHome(lang,t,prefix) {
       </a>`).join('')}
     </aside>
   </section>
-  <section class="showcase">
+  <section class="showcase" id="featured">
     <div class="section-head"><h2>${t.selected}</h2><a href="publications.html">${t.allPapers} ${icon('next')}</a></div>
     <div class="featured">${selected.map(p=>feature(p,lang,t,prefix)).join('')}</div>
   </section>

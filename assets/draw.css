@@ -1,0 +1,59 @@
+.research-draw {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  border:1px solid #c9dfd5;
+  border-radius:7px;
+  background:#eff7f3;
+  padding:32px 38px;
+  margin:0 0 48px;
+}
+.draw-map {
+  position:absolute;
+  z-index:-1;
+  right:0;
+  top:50%;
+  transform:translateY(-50%);
+  width:min(46%,480px);
+  height:auto;
+  mask-image:linear-gradient(to right,transparent,#000 22%);
+}
+.draw-needle {transform:rotate(22deg)}
+.draw-copy {max-width:58%}
+.draw-copy .eyebrow {margin-bottom:10px}
+.draw-copy .eyebrow span:not(:empty) {
+  border-left:1px solid #9ebdae;
+  padding-left:12px;
+  line-height:1.15;
+}
+.draw-copy h2 {font-size:clamp(25px,2.3vw,32px);line-height:1.45}
+.draw-actions {display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;margin-top:21px}
+.draw-actions button {display:inline-flex;align-items:center;gap:9px;font-size:15px;font-weight:600}
+#draw-rule {font-size:14px;color:var(--muted)}
+.drawn h2 {font-size:clamp(21px,2vw,27px);line-height:1.6;overflow-wrap:anywhere}
+.drawn button:disabled {color:var(--green);background:none;padding:0;cursor:default}
+.drawn button:before {content:'✓'}
+.drawn .draw-needle {transform:rotate(45deg)}
+@media(prefers-reduced-motion:no-preference){
+  .revealing .draw-needle {animation:find-north .85s ease-out}
+  .revealing h2 {animation:reveal-wish .4s ease-out}
+  @keyframes find-north {from{transform:rotate(22deg)}to{transform:rotate(405deg)}}
+  @keyframes reveal-wish {from{opacity:0;transform:translateY(5px)}}
+}
+@media(max-width:760px){
+  .research-draw {padding:24px;margin-bottom:32px}
+  .draw-map {right:-28px;width:265px;top:53px}
+  .draw-copy {max-width:none}
+  .draw-copy .eyebrow {min-height:58px;max-width:calc(100% - 118px);flex-wrap:wrap;align-content:center;gap:3px 10px}
+  .draw-copy .eyebrow:before {display:none}
+  .draw-copy .eyebrow span:not(:empty) {padding:0;border:0;flex-basis:100%}
+  .draw-copy h2 {margin-top:28px}
+}
+@media(max-width:460px){
+  .research-draw {padding:20px 18px}
+  .draw-map {width:220px;top:50px;right:-18px}
+  .draw-copy .eyebrow {font-size:13px;max-width:calc(100% - 102px)}
+  .draw-actions {gap:8px 12px}
+  .draw-actions button {padding:10px 14px}
+}
+@media print{.research-draw{display:none}}

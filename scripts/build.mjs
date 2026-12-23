@@ -254,6 +254,51 @@ function publications(lang,t) {
     <div>${years.map(year=>`<section class="year-group" id="year-${year}"><h2>${year}</h2>${papers.filter(p=>p.year===year).map(p=>paperRow(p,lang,t)).join('')}</section>`).join('')}</div>
   </div>`;
 }
+function researchDraw(lang) {
+  const zh = lang==='zh';
+  return `<section id="research-draw" class="research-draw" aria-labelledby="draw-title" hidden>
+    <svg class="draw-map" viewBox="0 0 480 240" aria-hidden="true" focusable="false">
+      <defs>
+        <path id="contour" d="M-170 -43C-136 -107 -42 -72 -2 -117S93 -176 137 -106S119 -46 164 4S213 91 133 116S59 71 -16 99S-105 145 -138 92S-203 16 -170 -43Z"/>
+        <path id="point" d="M0 -65L10 -10L0 0L-10 -10Z"/>
+      </defs>
+      <g fill="none" stroke="#a0cbb9" stroke-width=".8" transform="translate(300 130) rotate(-20)">
+        ${Array.from({length:12},(_,i)=>`<use href="#contour" transform="scale(${(0.38+i*.12).toFixed(2)})"/>`).join('')}
+      </g>
+      <path d="M43 188C95 118 200 225 187 145S126 127 169 137S207 83 288 106" fill="none" stroke="#397966" stroke-width="1.6" stroke-dasharray="5 6"/>
+      <circle cx="43" cy="188" r="5" fill="#11694f"/>
+      <g transform="translate(317 119)" fill="#11694f" stroke="#11694f">
+        <circle r="72" fill="#f6faf6" stroke-width="1.4"/>
+        <circle r="65" fill="none" stroke-width="6" stroke-dasharray="1 4.105"/>
+        <circle r="54" fill="none" opacity=".45"/>
+        <text y="-81" text-anchor="middle" stroke="none" font-family="Georgia,serif" font-size="16">N</text>
+        <g class="draw-needle">
+          <g transform="rotate(45) scale(.58)" fill="#c4dfcf">
+            ${[0,90,180,270].map(angle=>`<use href="#point" transform="rotate(${angle})"/>`).join('')}
+          </g>
+          <use href="#point"/><use href="#point" transform="rotate(180)" fill="#d1e7db"/>
+          <use href="#point" transform="rotate(90) scale(.78)" fill="#8cbdab"/>
+          <use href="#point" transform="rotate(270) scale(.78)" fill="#8cbdab"/>
+          <path d="M0 -65V65M-50 0H50" fill="none" stroke="white" stroke-width="1"/>
+          <circle r="5" fill="#f6faf6" stroke-width="2"/>
+        </g>
+      </g>
+    </svg>
+    <div class="draw-copy">
+      <div role="status" aria-atomic="true">
+        <p class="eyebrow">${zh?'科研幸运签':'Research fortunes'}<span></span></p>
+        <h2 id="draw-title">${zh?'给科研路上的你':'A wish for your research journey'}</h2>
+      </div>
+      <div class="draw-actions">
+        <button type="button" class="button" aria-describedby="draw-rule">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M10 2Q11 11 20 12Q11 13 10 22Q9 13 0 12Q9 11 10 2M19 0Q20 5 24 5Q20 6 19 10Q18 6 14 5Q18 5 19 0"/></svg>
+          ${zh?'抽一句祝福':'Draw a wish'}
+        </button>
+        <p id="draw-rule">${zh?'每次访问可抽一次':'One draw per visit'}</p>
+      </div>
+    </div>
+  </section>`;
+}
 function about(lang,t) {
   return heading(t.aboutTitle,t.aboutIntro,t)+`<div class="about-layout">
     <p class="intro">${esc(profile.bio[lang])}</p>
@@ -273,7 +318,8 @@ function about(lang,t) {
       <section><h2>${t.awards}</h2><ul class="award-list">${profile.awards.map(a=>`<li><time>${esc(a.date)}</time>${esc(a.title[lang])}</li>`).join('')}</ul></section>
       <section><h2>${t.service}</h2><p>${t.serviceText}</p><ul class="service-list">${profile.reviewJournals.map(j=>`<li><em>${esc(j)}</em></li>`).join('')}</ul></section>
     </div>
-  </div>`;
+  </div>
+  ${researchDraw(lang)}`;
 }
 const renderers = { index: renderHome, research, publications, about };
 const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#142b3b"/><text x="32" y="43" text-anchor="middle" fill="white" font-family="Georgia,serif" font-size="35">L</text><path d="M14 51h36" stroke="#78c4a3" stroke-width="3"/></svg>`;
@@ -285,7 +331,7 @@ for (const lang of ['en','zh']) {
     const description=route==='index'?profile.intro[lang]:({research:t.researchIntro,publications:t.publicationsIntro,about:profile.bio[lang]})[route];
     const person={ '@context':'https://schema.org','@type':'Person',name:'Zhitao Liu',alternateName:'刘志涛',url:base,email:profile.email,jobTitle:'Postdoctoral Researcher',affiliation:{'@type':'Organization',name:profile.institution.en},sameAs:[profile.orcid,profile.researchgate,profile.github] };
     const html=`<!doctype html>
-<html lang="${lang==='zh'?'zh-CN':'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><meta name="color-scheme" content="light"><meta name="theme-color" content="#142b3b"><link rel="canonical" href="${url}"><link rel="alternate" hreflang="en" href="${base}/${route==='index'?'':route+'.html'}"><link rel="alternate" hreflang="zh-CN" href="${base}/zh/${route==='index'?'':route+'.html'}"><link rel="alternate" hreflang="x-default" href="${base}/${route==='index'?'':route+'.html'}"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,${encodeURIComponent(favicon)}"><link rel="stylesheet" href="${prefix}assets/style.css"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${url}"><meta property="og:type" content="website"><meta property="og:locale" content="${lang==='zh'?'zh_CN':'en_US'}">${route==='index'?`<script type="application/ld+json">${JSON.stringify(person).replace(/</g,'\\u003c')}</script>`:''}<script src="${prefix}assets/site.js" defer></script></head>
+<html lang="${lang==='zh'?'zh-CN':'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><meta name="color-scheme" content="light"><meta name="theme-color" content="#142b3b"><link rel="canonical" href="${url}"><link rel="alternate" hreflang="en" href="${base}/${route==='index'?'':route+'.html'}"><link rel="alternate" hreflang="zh-CN" href="${base}/zh/${route==='index'?'':route+'.html'}"><link rel="alternate" hreflang="x-default" href="${base}/${route==='index'?'':route+'.html'}"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,${encodeURIComponent(favicon)}"><link rel="stylesheet" href="${prefix}assets/style.css"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${url}"><meta property="og:type" content="website"><meta property="og:locale" content="${lang==='zh'?'zh_CN':'en_US'}">${route==='index'?`<script type="application/ld+json">${JSON.stringify(person).replace(/</g,'\\u003c')}</script>`:''}<script src="${prefix}assets/site.js" defer></script>${route==='about'?`<link rel="stylesheet" href="${prefix}assets/draw.css"><script src="${prefix}assets/draw.js" defer></script>`:''}</head>
 <body><a class="skip" href="#main">${t.skip}</a><header class="site-header"><div class="wrap nav-row"><a class="brand" href="index.html">${brandMark}Zhitao Liu <span>刘志涛</span></a><nav class="main-nav" aria-label="${lang==='zh'?'主导航':'Main navigation'}">${routes.map((r,i)=>`<a href="${r}.html"${r===route?' aria-current="page"':''}>${t.nav[i]}</a>`).join('')}</nav><a class="language" href="${alt}" lang="${lang==='zh'?'en':'zh-CN'}" aria-label="${t.langLabel}">${t.language}</a></div></header><main id="main" class="wrap">${renderers[route](lang,t,prefix)}</main>
 <footer class="site-footer">
   <div class="wrap footer-row">
@@ -299,7 +345,7 @@ for (const lang of ['en','zh']) {
   await writeFile(path.join(out,'files',`cv-${lang}.md`),cv);
 }
 await mkdir(path.join(out,'assets','figures'),{recursive:true});
-for(const file of ['style.css','site.js',...Array.from(figureFiles,file=>'figures/'+file)]){
+for(const file of ['style.css','site.js','draw.css','draw.js',...Array.from(figureFiles,file=>'figures/'+file)]){
   await copyFile(path.join(root,'assets',file),path.join(out,'assets',file));
 }
 // Remove retired generated photo assets, including after rebuilding an older checkout.

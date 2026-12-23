@@ -25,7 +25,7 @@ button{background:none;border:0;padding:0}
 .nav-row,.brand,.main-nav,.links,.section-head,.topic-heading,.paper-meta,.journal-metrics,.filters,.footer-row,.viewer form{display:flex;align-items:center}
 .nav-row{min-height:80px;gap:32px}
 .brand{gap:12px;font-weight:600;font-size:21px;letter-spacing:.01em}
-.brand svg{width:33px;height:33px;stroke-width:1.1;color:var(--green);transform:rotate(-19deg)}
+.brand svg{width:37px;height:37px}
 .brand span{font-size:15px;color:#cad9de;font-weight:400}
 .main-nav{margin-left:auto;gap:32px}
 .site-header a,.links a,.section-head a,.read-paper,.home-about a,.focus-item,.feature h3 a,.pub h3 a,.year-index a,.metric,.related a{text-decoration:none}
@@ -221,7 +221,7 @@ time{font-size:14px;font-variant-numeric:tabular-nums}
   .wrap{width:calc(100% - 40px)}
   .nav-row{flex-wrap:wrap;gap:5px;padding:14px 0 8px}
   .brand{font-size:19px;gap:9px}
-  .brand svg{width:28px;height:28px}
+  .brand svg{width:31px;height:31px}
   .brand span{display:inline;font-size:14px}
   .main-nav{order:3;width:100%;gap:6px;justify-content:space-between}
   .main-nav a{font-size:15px;padding:8px 0 6px}

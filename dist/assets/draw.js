@@ -16,16 +16,16 @@
     { id: 'third',
       zh: ['三等奖', '愿你的代码一次跑通，合上电脑时还赶得上晚霞。'],
       en: ['Third prize', 'May your code run on the first try, with time to close your laptop and catch the sunset.'] },
-    { id: 'participation', enabled: false,
-      zh: ['参与奖', '冰淇淋或奶茶一份'], en: ['Participation prize', 'An ice cream or a milk tea'] }
+    { id: 'participation',
+      zh: ['参与奖', '经同行评议，一致同意你今天奖励自己一份喜欢的甜品！'],
+      en: ['Participation prize', 'After careful peer review, the unanimous recommendation is to treat yourself to your favorite dessert today!'] }
   ];
-  // Each enabled entry has one equal slot. Store only its ID so both languages share the draw.
-  const pool = prizes.filter(prize => prize.enabled !== false);
+  // Each prize has one equal slot. Store only its ID so both languages share the draw.
   let result;
   function previousDraw() {
     try {
       const id = sessionStorage.getItem(key);
-      return pool.find(prize => prize.id === id);
+      return prizes.find(prize => prize.id === id);
     } catch {
       return result;
     }
@@ -47,7 +47,7 @@
   button.addEventListener('click', () => {
     restore();
     if (result) return;
-    const prize = pool[Math.floor(Math.random() * pool.length)];
+    const prize = prizes[Math.floor(Math.random() * prizes.length)];
     try {
       sessionStorage.setItem(key, prize.id);
     } catch {

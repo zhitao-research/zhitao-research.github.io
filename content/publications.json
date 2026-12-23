@@ -15,7 +15,17 @@
     "publicationNote": {
       "zh": "已在线发表；卷期时间：2027年2月。",
       "en": "Published online; issue date: February 2027."
-    }
+    },
+    "highlight": {
+      "zh": "全球城乡聚落面积与效率演变",
+      "en": "Settlement area and land-use efficiency"
+    },
+    "figure": {
+      "file": "p27.png",
+      "zh": "图 5 · 2000 年与 2020 年全球城乡聚落面积的空间分布及其不均衡性",
+      "en": "Fig. 5 · Spatial inequality in the distribution of urban and rural settlement area worldwide in 2000 and 2020"
+    },
+    "authorship": "first"
   },
   {
     "id": "p26",
@@ -29,7 +39,8 @@
     "featured": false,
     "topics": [
       "sustainability"
-    ]
+    ],
+    "authorship": "corresponding"
   },
   {
     "id": "p01",
@@ -43,7 +54,16 @@
     "featured": true,
     "topics": [
       "ecology"
-    ]
+    ],
+    "editions": { "zh": "p10" },
+    "highlight": {
+      "en": "Cascading links between settlements and ecosystems"
+    },
+    "figure": {
+      "file": "p01.jpg",
+      "en": "Fig. 4 · Multiple levels, transboundary effects, time lags and latency in cascading coupling"
+    },
+    "authorship": "first"
   },
   {
     "id": "p02",
@@ -57,7 +77,17 @@
     "featured": true,
     "topics": [
       "ecology"
-    ]
+    ],
+    "highlight": {
+      "zh": "全球乡村聚落扩张与生物多样性",
+      "en": "Rural expansion and biodiversity"
+    },
+    "figure": {
+      "file": "p02.jpg",
+      "zh": "图 3 · 与全球城乡聚落演变相关的生物多样性下降率及局部放大图",
+      "en": "Fig. 3 · Biodiversity decline associated with urban and rural settlement dynamics, with regional detail"
+    },
+    "authorship": "first"
   },
   {
     "id": "p03",
@@ -71,7 +101,17 @@
     "featured": true,
     "topics": [
       "settlements"
-    ]
+    ],
+    "highlight": {
+      "zh": "全球城乡聚落空间数据集",
+      "en": "Mapping global settlements, 2000–2020"
+    },
+    "figure": {
+      "file": "p03.png",
+      "zh": "图 7 · 2000—2020 年亚洲和非洲五座城市中 GURS 与六套参考数据集的对比",
+      "en": "Fig. 7 · Comparison of GURS with six reference datasets in five cities across Asia and Africa, 2000–2020"
+    },
+    "authorship": "cofirst"
   },
   {
     "id": "p04",
@@ -85,7 +125,17 @@
     "featured": true,
     "topics": [
       "sustainability"
-    ]
+    ],
+    "highlight": {
+      "zh": "地球可持续性综合评价",
+      "en": "Assessing Earth’s sustainability"
+    },
+    "figure": {
+      "file": "p04.jpg",
+      "zh": "图 2 · 地球活力框架，改编自 Griggs 等（2013）的统一框架",
+      "en": "Fig. 2 · Earth vitality framework, adapted from the unified framework of Griggs et al. (2013)"
+    },
+    "authorship": "corresponding"
   },
   {
     "id": "p05",
@@ -99,7 +149,17 @@
     "featured": true,
     "topics": [
       "sustainability"
-    ]
+    ],
+    "highlight": {
+      "zh": "城市韧性与适应能力",
+      "en": "Urban resilience and adaptation"
+    },
+    "figure": {
+      "file": "p05.png",
+      "zh": "图 1 · 城市演化韧性框架中适应与适应能力的协同与权衡",
+      "en": "Fig. 1 · Synergies and trade-offs between adaptation and adaptability in the urban evolutionary resilience framework"
+    },
+    "authorship": "first"
   },
   {
     "id": "p06",
@@ -113,7 +173,8 @@
     "featured": false,
     "topics": [
       "ecology"
-    ]
+    ],
+    "authorship": "first"
   },
   {
     "id": "p07",
@@ -127,7 +188,8 @@
     "featured": false,
     "topics": [
       "ecology"
-    ]
+    ],
+    "authorship": "first"
   },
   {
     "id": "p08",
@@ -141,7 +203,8 @@
     "featured": false,
     "topics": [
       "ecology"
-    ]
+    ],
+    "authorship": "corresponding"
   },
   {
     "id": "p09",
@@ -155,7 +218,8 @@
     "featured": false,
     "topics": [
       "ecology"
-    ]
+    ],
+    "authorship": "first"
   },
   {
     "id": "p10",
@@ -164,12 +228,20 @@
     "year": 2026,
     "journal": "中国科学：地球科学",
     "doi": "10.1360/SSTe-2025-0278",
+    "highlight": {
+      "zh": "级联耦合的宏观与微观模型"
+    },
+    "figure": {
+      "file": "p10.png",
+      "zh": "图 1 · 城乡聚落与生态环境级联耦合的理论模型"
+    },
     "citation": "刘志涛、方创琳、关洛桐、刘梦航（2026）。城乡聚落与生态环境级联耦合的理论解析。《中国科学：地球科学》，56(5)，1738–1752。",
     "role": "lead",
     "featured": false,
     "topics": [
       "ecology"
-    ]
+    ],
+    "authorship": "first"
   },
   {
     "id": "p11",
@@ -183,7 +255,8 @@
     "featured": false,
     "topics": [
       "settlements"
-    ]
+    ],
+    "authorship": "first"
   },
   {
     "id": "p12",
@@ -197,7 +270,8 @@
     "featured": false,
     "topics": [
       "ecology"
-    ]
+    ],
+    "authorship": "first"
   },
   {
     "id": "p13",

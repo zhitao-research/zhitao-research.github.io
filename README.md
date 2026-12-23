@@ -12,6 +12,8 @@
 | 添加论文或修改论文信息 | `content/publications.json` |
 | 期刊 IF、JCR 分区、Nature Portfolio 归属及中文数据库收录 | `content/journals.json` |
 | 配色、字号与排版 | `assets/style.css` |
+| 代表作科研图 | `assets/figures/` 下的 PNG 或 JPG |
+| 图片放大、论文筛选和列表收起 | `assets/site.js` |
 | 栏目结构、界面翻译和页面生成方式 | `scripts/build.mjs` |
 
 中文和英文文本分别放在 `zh` 与 `en` 字段。请同步更新两种语言；论文原始标题不翻译。每次内容变化后，更新 `profile.json` 中的 `updated` 日期。
@@ -30,12 +32,29 @@
   "doi": "10.xxxx/真实DOI",
   "citation": "完整书目信息，包括卷期页码或文章编号。",
   "role": "lead",
+  "authorship": "first",
   "featured": false,
   "topics": ["settlements"]
 }
 ```
 
 `id` 必须唯一且已有条目不要改动；`role` 仅使用 `lead`（第一或通讯作者）或 `collaborator`（合作作者）。`featured: true` 的论文会展示在首页，当前保留六篇，展示顺序由 `profile.json` 的 `featuredPapers`（论文ID数组）指定。JSON 最后一项后不要加逗号。示例 DOI 是格式说明，不能原样用于真实条目。
+
+对 `lead` 论文，按署名填写 `authorship`，第一作者用 `first`，共同第一作者用 `cofirst`（姓名后保留 `#`），通讯作者用 `corresponding`（姓名后保留 `*`）。合作论文省略该字段。
+
+首页代表作按展示语言填写主题 `highlight` 和图号与说明 `figure`，`figure.file` 填论文 ID 加 `.png` 或 `.jpg`。更换同一张图的高清版时，覆盖 `assets/figures/` 中的同名文件并重新构建。换图时同步更新图号和说明。页面按原比例完整显示图片。
+
+同一研究如有不同语种的论文，在默认条目上用 `editions` 指向对应的论文 ID。例如 `p01` 的 `"editions": { "zh": "p10" }` 让中文首页和研究方向页优先展示中文论文及其图片和期刊信息。另一个版本在研究方向页的折叠列表中保留，学术论文页保留两条书目。
+
+| 图片 | 预览选图 |
+|---|---|
+| `p02.jpg` | 生物多样性，图 3 |
+| `p27.png` | 全球城乡聚落面积，图 5 |
+| `p03.png` | 全球聚落数据集，图 7 |
+| `p10.png` | 中文版级联耦合，图 1 |
+| `p01.jpg` | 英文版级联耦合，图 4 |
+| `p04.jpg` | 地球活力，图 2 |
+| `p05.png` | 城市演化韧性，图 1 |
 
 `topics` 只填一个主要研究方向：`settlements`（城乡聚落演变与土地利用）、`ecology`（城乡发展的资源环境效应）、`sustainability`（城乡协调、韧性与可持续性）。每个方向的两篇常显论文仍在 `profile.json` 的 `topics[].papers` 中指定，其余同方向论文自动放入默认收起的列表。每篇论文在研究方向页只出现一次。首页研究关注与研究方向页共用名称和简介；科研资助位于关于我页的部分荣誉之前。
 

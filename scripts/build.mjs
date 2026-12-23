@@ -7,6 +7,9 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const readJSON = async name => JSON.parse((await readFile(path.join(root, 'content', name), 'utf8')).replace(/^\uFEFF/, ''));
 const profile = await readJSON('profile.json');
 const papers = await readJSON('publications.json');
+const papersById = new Map(papers.map(p=>[p.id,p]));
+const edition = (p,lang) => papersById.get(p.editions?.[lang] ?? p.id);
+const figureFiles = new Set();
 const journals = await readJSON('journals.json');
 const out = path.join(root, 'dist');
 await mkdir(path.join(out, 'zh'), { recursive: true });
@@ -21,32 +24,32 @@ const translations = {
   en: {
     nav: ['Home', 'Research', 'Publications', 'About'],
     skip: 'Skip to content', nameAlt: '刘志涛', language: '中文', langLabel: '切换为中文',
-    site: 'Academic website', researchFocus: 'Research focus', focusTitle: 'Settlements, ecosystems & a changing planet',
-    explore: 'Explore my research', email: 'Get in touch', selected: 'Selected publications', allPapers: 'All publications',
+    site: 'Academic website', researchFocus: 'Research focus', focusTitle: 'Urban and rural settlement dynamics &amp; sustainable development',
+    explore: 'Explore research', email: 'Email', selected: 'Selected publications', allPapers: 'All publications',
     about: 'About me', more: 'Background & experience', readPaper: 'Read paper',
-    researchTitle: 'Research', researchIntro: 'Understanding the evolution of urban and rural settlements and their ecological consequences.',
+    researchTitle: 'Research', researchIntro: 'How do changing settlement patterns affect resources, ecosystems and the sustainability of cities and rural areas?',
     funding: 'Research support', publicationsTitle: 'Publications', publicationsIntro: 'Research on settlements, ecological change and sustainability.',
     publicationNote: '* Corresponding author; # Co-first author; IF: Journal Impact Factor; JCR Q1: top 25% by Journal Impact Factor within a subject category. Only the highest quartile is shown for journals in multiple categories.',
-    browseYear: 'Browse by year', lead: 'First / corresponding author', collaboration: 'Co-authored',
+    browseYear: 'Browse by year', collaboration: 'Other co-author',
     morePapers: 'More related publications', fewerPapers: 'Show fewer publications',
     metricsLabel: 'Journal metrics and indexing', pendingJcr: 'JCR quartile: verification pending', pendingIf: 'Impact factor: verification pending',
-    aboutTitle: 'Background & experience', aboutIntro: 'Human geography · Chinese Academy of Sciences', career: 'Education & appointments', awards: 'Selected honours', service: 'Academic service',
+    aboutTitle: 'About me', aboutIntro: 'Human geography · Chinese Academy of Sciences', career: 'Education & appointments', awards: 'Selected honours', service: 'Academic service',
     serviceText: 'Journal reviewer for the following journals.', contact: 'Contact', updated: 'Content updated',
     footer: 'Zhitao Liu · Human Geography', cvTitle: 'Zhitao Liu — Public academic CV'
   },
   zh: {
     nav: ['首页', '研究方向', '学术论文', '关于我'],
     skip: '跳转至正文', nameAlt: 'Zhitao Liu', language: 'EN', langLabel: 'Switch to English',
-    site: '个人学术主页', researchFocus: '研究关注', focusTitle: '城乡聚落、生态系统与变化中的地球',
+    site: '个人学术主页', researchFocus: '研究关注', focusTitle: '城乡聚落演变与可持续发展',
     explore: '了解我的研究', email: '联系我', selected: '代表性论文', allPapers: '全部论文',
     about: '关于我', more: '教育与学术经历', readPaper: '阅读论文',
-    researchTitle: '研究方向', researchIntro: '理解城乡聚落的演变过程及其生态环境效应。',
+    researchTitle: '研究方向', researchIntro: '从城乡聚落的空间演变出发，研究其资源环境效应与可持续发展路径。',
     funding: '科研资助', publicationsTitle: '学术论文', publicationsIntro: '围绕城乡聚落、生态环境变化与可持续发展开展研究。',
     publicationNote: '* 表示通讯作者；# 表示共同第一作者；IF 为期刊影响因子；JCR Q1 表示期刊在所属学科中的影响因子排名位于前25%（多学科期刊仅展示最高分区）。',
-    browseYear: '按年份浏览', lead: '第一 / 通讯作者', collaboration: '合作论文',
+    browseYear: '按年份浏览', collaboration: '合作论文',
     morePapers: '展开其他相关论文', fewerPapers: '收起其他相关论文',
     metricsLabel: '期刊指标与收录', pendingJcr: 'JCR 分区待核验', pendingIf: '影响因子待核验',
-    aboutTitle: '教育背景与学术经历', aboutIntro: '人文地理学 · 中国科学院', career: '教育与工作经历', awards: '部分荣誉', service: '学术服务',
+    aboutTitle: '关于我', aboutIntro: '人文地理学 · 中国科学院', career: '教育与工作经历', awards: '部分荣誉', service: '学术服务',
     serviceText: '担任以下期刊审稿人。', contact: '联系我', updated: '内容更新',
     footer: '刘志涛 · 人文地理学', cvTitle: '刘志涛｜公开版学术简历'
   }
@@ -76,46 +79,180 @@ function journalMetrics(p, lang, t) {
   return `<div class="journal-metrics" aria-label="${t.metricsLabel}">${badges.join('')}</div>`;
 }
 
+const icons = {
+  globe: '<circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.6" ry="10"/><path d="M2 12h20M4 6.2Q12 10 20 6.2M4 17.8Q12 14 20 17.8"/>',
+  mail: '<rect x="2" y="4.5" width="20" height="15" rx="2"/><path d="m3 6 9 7 9-7"/>',
+  external: '<path d="M5 19 19 5M6 5h13v13"/>',
+  expand: '<path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/>',
+  next: '<path d="m9 6 6 6-6 6"/>',
+  close: '<path d="m5 5 14 14M5 19 19 5"/>',
+};
+const icon = name => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`;
+const roles = {
+  en: {first:'First author', cofirst:'Co-first author', corresponding:'Corresponding author', collaborator:'Co-author'},
+  zh: {first:'第一作者', cofirst:'共同第一作者', corresponding:'通讯作者', collaborator:'合作论文'}
+};
+const roleLabel = (p,lang) => `<span class="contribution">${roles[lang][p.authorship || p.role]}</span>`;
+const journalName = p => journals[p.journal].language==='zh' ? `《${esc(p.journal)}》` : `<em>${esc(p.journal)}</em>`;
+const journalLine = (p,lang) => `${journalName(p)} · ${p.year}${p.publicationNote ? ' · '+esc(p.publicationNote[lang]) : ''}`;
+
 function paperRow(p, lang, t) {
-  // Keep volume and page/article information from the source citation.
-  const journalAt = p.citation.lastIndexOf(p.journal);
-  const journalStart = journalAt > 0 && p.citation[journalAt - 1] === '《' ? journalAt - 1 : journalAt;
-  const journalCitation = journalStart >= 0 ? p.citation.slice(journalStart) : `${p.journal} (${p.year})`;
-  return `<article class="pub" id="${esc(p.id)}"><h3>${link(doiURL(p),p.title)}</h3><p>${personNames(p.authors)}</p><p class="journal">${esc(journalCitation)}${p.publicationNote?.[lang] ? ` · ${esc(p.publicationNote[lang])}` : ''}</p>${journalMetrics(p,lang,t)}<p><span class="contribution">${esc(p.role === 'lead' ? t.lead : t.collaboration)}</span>${link(doiURL(p),`DOI: ${p.doi}`,'doi')}</p></article>`;
+  const rest = p.citation.split(p.journal).at(-1).replace(/^》/,'');
+  return `<article class="pub" id="${p.id}" data-role="${p.role}" data-topic="${p.topics[0]}">
+    <h3>${link(doiURL(p),p.title)}</h3>
+    <p class="authors">${personNames(p.authors)}</p>
+    <p class="journal">${journalName(p)}${esc(rest)}${p.publicationNote ? ' '+esc(p.publicationNote[lang]) : ''}</p>
+    <div class="paper-meta">${roleLabel(p,lang)}${journalMetrics(p,lang,t)}${link(doiURL(p),`DOI: ${p.doi}`,'doi')}</div>
+  </article>`;
 }
-function renderHome(lang, t, prefix) {
-  const selected = profile.featuredPapers.map(id => papers.find(p=>p.id===id)).filter(p=>p?.featured);
-  const otherSelected = papers.filter(p=>p.featured && !selected.includes(p));
-  return `<section class="hero"><div><p class="eyebrow">${t.site}</p><h1>${esc(profile.name[lang])}<span>${t.nameAlt}</span></h1><p class="role">${esc(profile.role[lang])}</p><p class="institution">${esc(profile.institution[lang])}</p><p class="intro">${esc(profile.intro[lang])}</p><div class="links">${link('research.html',t.explore,'button')}${link(`mailto:${profile.email}`,t.email,'text-link')}${link(profile.orcid,'ORCID','text-link')}</div></div><aside class="focus-panel"><p class="eyebrow">${t.researchFocus}</p><h2>${t.focusTitle}</h2>${profile.topics.map((topic,i)=>`<div class="focus-item"><span class="number">0${i+1}</span><div><h3>${link(`research.html#topic-${i+1}`,topic.title[lang])}</h3><p>${esc(topic.text[lang])}</p></div></div>`).join('')}</aside></section>
-  <section class="section"><div class="section-head"><h2>${t.selected}</h2>${link('publications.html',`${t.allPapers} →`,'text-link')}</div><div class="featured">${[...selected,...otherSelected].map(p=>`<article class="feature"><p class="tag">${p.year} · ${p.doi.includes('s41597') ? (lang==='zh'?'数据论文':'DATA PAPER') : (lang==='zh'?'研究论文':'RESEARCH ARTICLE')}</p><h3>${link(doiURL(p),p.title)}</h3><div class="journal">${esc(p.journal)}</div>${journalMetrics(p,lang,t)}${link(doiURL(p),`${t.readPaper} ↗`,'text-link')}</article>`).join('')}</div></section>
-  <section class="section home-about"><h2>${t.about}</h2><div><p>${esc(profile.bio[lang])}</p>${link('about.html',`${t.more} →`,'text-link')}</div></section>`;
+
+function feature(p,lang,t,prefix) {
+  const file = p.figure.file;
+  if (![p.id+'.jpg',p.id+'.png'].includes(file)) throw new Error('Invalid figure filename: '+file);
+  figureFiles.add(file);
+  const src = `${prefix}assets/figures/${file}`;
+  const subject = esc(p.highlight[lang]);
+  const zoom = lang==='zh'?'放大查看':'Enlarge figure';
+  return `<article class="feature">
+    <a class="figure-link" href="${src}" aria-label="${zoom} · ${subject}">
+      <img src="${src}" alt="${esc(p.figure[lang])}" loading="lazy" decoding="async">
+      <span>${icon('expand')}</span>
+    </a>
+    <div class="feature-copy">
+      <div class="byline">${p.year}${p.publicationNote ? (lang==='zh'?' · 已在线发表':' · Published online'):''} · ${roles[lang][p.authorship || p.role]}</div>
+      <h3>${link(doiURL(p),p.highlight[lang])}</h3>
+      <p class="original-title" lang="${journals[p.journal].language==='zh'?'zh-CN':'en'}">${esc(p.title)}</p>
+      <div class="journal">${journalName(p)}</div>
+      ${journalMetrics(p,lang,t)}
+      <a class="read-paper" href="${esc(doiURL(p))}">${t.readPaper} ${icon('external')}</a>
+    </div>
+  </article>`;
 }
-function heading(title, intro, t) { return `<header class="page-heading"><p class="eyebrow">${t.site}</p><h1>${title}</h1><p class="lead">${intro}</p></header>`; }
+function renderHome(lang,t,prefix) {
+  const selected = profile.featuredPapers.map(id=>edition(papersById.get(id),lang));
+  return `<section class="hero">
+    <div class="identity">
+      <p class="eyebrow">${t.site}</p>
+      <h1>${esc(profile.name[lang])}<span>${t.nameAlt}</span></h1>
+      <p class="role">${esc(profile.role[lang]).replace(' · ', '&nbsp;· ')}</p>
+      <p class="institution">${esc(profile.institution[lang])}</p>
+      <p class="intro">${esc(profile.intro[lang])}</p>
+      <div class="links">
+        ${link('research.html',t.explore,'button')}
+        <a href="mailto:${profile.email}">${icon('mail')} ${t.email}</a>
+        <a href="${profile.orcid}">ORCID ${icon('external')}</a>
+      </div>
+    </div>
+    <aside class="focus-panel">
+      <p class="eyebrow">${t.researchFocus}</p><h2>${t.focusTitle}</h2>
+      ${profile.topics.map((topic,i)=>`<a class="focus-item" href="research.html#topic-${i+1}">
+        <span class="number">0${i+1}</span>
+        <div><h3>${esc(topic.title[lang])}</h3><p>${esc(topic.text[lang])}</p></div>${icon('next')}
+      </a>`).join('')}
+    </aside>
+  </section>
+  <section class="showcase">
+    <div class="section-head"><h2>${t.selected}</h2><a href="publications.html">${t.allPapers} ${icon('next')}</a></div>
+    <div class="featured">${selected.map(p=>feature(p,lang,t,prefix)).join('')}</div>
+  </section>
+  <dialog class="viewer" aria-labelledby="figure-title">
+    <form method="dialog"><h2 id="figure-title"></h2><button aria-label="${lang==='zh'?'关闭':'Close'}">${icon('close')}</button></form>
+    <img alt="">
+    <p class="journal" id="figure-caption"></p>
+    <div class="links">
+      <a class="read-paper">${t.readPaper} ${icon('external')}</a>
+      <a class="full-image" target="_blank" rel="noopener">${lang==='zh'?'查看原尺寸图片':'View full-size image'} ${icon('external')}</a>
+    </div>
+  </dialog>
+  <section class="home-about"><h2>${t.about}</h2><div><p>${esc(profile.bio[lang])}</p><a href="about.html">${t.more} ${icon('next')}</a></div></section>`;
+}
+function heading(title,intro,t) {
+  return `<header class="page-heading"><p class="eyebrow">${t.site}</p><h1>${title}</h1>${intro ? `<p class="lead">${intro}</p>`:''}</header>`;
+}
 function research(lang,t) {
   const leadFirst = (a,b) => Number(b.role==='lead') - Number(a.role==='lead');
-  const relatedPaper = p => `<li data-paper="${esc(p.id)}" data-role="${p.role}">${link(doiURL(p),p.title)}<small>${esc(p.journal)} · ${p.year}${p.publicationNote?.[lang] ? ` · ${esc(p.publicationNote[lang])}` : ''}</small><span class="contribution">${esc(p.role==='lead'?t.lead:t.collaboration)}</span>${journalMetrics(p,lang,t)}</li>`;
+  const related = (p,main) => `<li data-paper="${p.id}" data-role="${p.role}">
+    <div>${main && p.highlight ? `<h3>${esc(p.highlight[lang])}</h3>`:''}
+    ${link(doiURL(p),p.title)}<div class="journal">${journalLine(p,lang)}</div></div>
+    ${roleLabel(p,lang)}
+  </li>`;
   return heading(t.researchTitle,t.researchIntro,t)+profile.topics.map((topic,i)=>{
-    const selected = topic.papers.map(doi=>{const p=papers.find(p=>p.doi===doi);if(!p)throw new Error(`Missing related DOI: ${doi}`);return p;}).sort(leadFirst);
-    const more = papers.filter(p=>p.topics.includes(topic.id)&&!selected.includes(p)).sort((a,b)=>leadFirst(a,b)||b.year-a.year);
-    return `<section class="research-block" id="topic-${i+1}"><span class="number">0${i+1}</span><div><h2>${esc(topic.title[lang])}</h2><p>${esc(topic.text[lang])}</p></div><div class="topic-publications"><ul class="related">${selected.map(relatedPaper).join('')}</ul>${more.length?`<details class="more-papers"><summary><span class="when-closed">${t.morePapers} (${more.length})</span><span class="when-open">${t.fewerPapers}</span></summary><ul class="related">${more.map(relatedPaper).join('')}</ul></details>`:''}</div></section>`;
+    const selected=topic.papers.map(doi=>edition(papers.find(p=>p.doi===doi),lang)).sort(leadFirst);
+    const more=papers.filter(p=>p.topics.includes(topic.id)&&!selected.includes(p)).sort((a,b)=>leadFirst(a,b)||b.year-a.year);
+    return `<section class="research-block" id="topic-${i+1}">
+      <div class="topic-heading"><span class="number">0${i+1}</span><h2>${esc(topic.title[lang])}</h2></div>
+      <p>${esc(topic.text[lang])}</p>
+      <ul class="related primary">${selected.map(p=>related(p,true)).join('')}</ul>
+      ${more.length?`<details class="more-papers"><summary><span class="when-closed">${t.morePapers} (${more.length})</span><span class="when-open">${t.fewerPapers}</span></summary>
+        <ul class="related">${more.map(p=>related(p,false)).join('')}</ul>
+        <button class="collapse" hidden>${t.fewerPapers} ↑</button>
+      </details>`:''}
+    </section>`;
   }).join('');
 }
 function publicationSummary(lang) {
-  const s = publicationStats(papers, journals);
-  const venues = ['Communications Earth & Environment', 'Landscape and Urban Planning', 'Scientific Data']
-    .map(name => `<em>${esc(name)}</em>`).join(lang === 'zh' ? '、' : ', ')
-    + (lang === 'zh' ? '、《中国科学：地球科学》' : ', and 《中国科学：地球科学》');
-  const description = lang === 'zh'
-    ? `累计发表论文 <strong>${s.total}篇</strong>。在 ${venues} 等期刊，以第一（含共一）或通讯作者发表研究论文 <strong>${s.lead}篇</strong>，其中 JCR Q1 论文 <strong>${s.q1}篇</strong>、中文核心论文 <strong>${s.chineseCore}篇</strong>。`
-    : `<strong>${s.total} publications</strong> in total, including <strong>${s.lead} research papers as first (including co-first) or corresponding author</strong> in journals such as ${venues}. Of these ${s.lead} publications, <strong>${s.q1} are in JCR Q1 journals</strong> and <strong>${s.chineseCore} in Chinese core journals</strong>.`;
-  return `<section class="publication-summary" aria-label="${lang==='zh'?'论文统计':'Publication statistics'}"><p>${description}</p></section>`;
+  const s = publicationStats(papers,journals);
+  const zh = lang==='zh';
+  const venues = ['Communications Earth & Environment','Landscape and Urban Planning','Cities','中国科学：地球科学','地理学报']
+    .map(name=>journals[name].language==='zh' ? `<span class="venue">《${esc(name)}》</span>` : `<em>${esc(name)}</em>`);
+  const venueList = zh ? venues.join('、') : venues.slice(0,-1).join(', ')+', and '+venues.at(-1);
+  const count = n => `<span class="stat-value"><strong>${n}</strong>${zh?'篇':''}</span>`;
+  return `<section class="publication-summary" aria-label="${zh?'论文统计':'Publication statistics'}">
+    <div class="stats">
+      <div class="stat-total">${count(s.total)}${zh?'累计发表论文':'Total publications'}</div>
+      <span class="stat-join">${zh?'其中':'Of these'}</span>
+      <div class="stat-lead">
+        <div class="stat-role">${count(s.lead)}<span>${zh?'第一作者（含共同一作）<wbr>或通讯作者':'First, co-first or corresponding author'}</span></div>
+        <ul class="stat-details" aria-label="${zh?`这 ${s.lead} 篇论文中`:`Of these ${s.lead} publications`}">
+          <li>${count(s.q1)}${zh?'JCR Q1 论文':'In JCR Q1 journals'}</li>
+          <li>${count(s.chineseCore)}${zh?'中文核心论文':'In Chinese core journals'}</li>
+        </ul>
+      </div>
+    </div>
+    <p>${zh?`以第一（含共一）或通讯作者在 ${venueList} 等期刊发表研究论文。`:`As first, co-first or corresponding author, I have published research in journals including ${venueList}.`}</p>
+  </section>`;
 }
 function publications(lang,t) {
   const years = [...new Set(papers.map(p=>p.year))].sort((a,b)=>b-a);
-  return heading(t.publicationsTitle,t.publicationsIntro,t)+publicationSummary(lang)+`<div class="note"><p>${t.publicationNote}</p></div><div class="publication-layout"><nav class="year-index" aria-label="${t.browseYear}"><p>${t.browseYear}</p>${years.map(year=>link(`#year-${year}`,year)).join('')}</nav><div>${years.map(year=>`<section class="year-group" id="year-${year}"><h2>${year}</h2>${papers.filter(p=>p.year===year).map(p=>paperRow(p,lang,t)).join('')}</section>`).join('')}</div></div>`;
+  const zh = lang==='zh';
+  return heading(t.publicationsTitle,'',t)+publicationSummary(lang)+`
+  <form class="filters" hidden>
+    <label>${zh?'作者角色':'Authorship'}
+      <select name="role"><option value="">${zh?'全部角色':'All roles'}</option>
+      <option value="lead">${zh?'第一（含共一）或通讯作者':'First, co-first or corresponding'}</option>
+      <option value="collaborator">${t.collaboration}</option></select>
+    </label>
+    <label>${zh?'研究方向':'Research area'}
+      <select name="topic"><option value="">${zh?'全部方向':'All areas'}</option>
+      ${profile.topics.map(t=>`<option value="${t.id}">${esc(t.title[lang])}</option>`).join('')}</select>
+    </label>
+    <output aria-live="polite"></output><button type="reset">${zh?'重置':'Reset'}</button>
+  </form>
+  <div class="note"><p>${t.publicationNote}</p></div>
+  <div class="publication-layout"><nav class="year-index" aria-label="${t.browseYear}"><p>${t.browseYear}</p>${years.map(year=>link(`#year-${year}`,year)).join('')}</nav>
+    <div>${years.map(year=>`<section class="year-group" id="year-${year}"><h2>${year}</h2>${papers.filter(p=>p.year===year).map(p=>paperRow(p,lang,t)).join('')}</section>`).join('')}</div>
+  </div>`;
 }
-function about(lang,t,prefix) {
-  return heading(t.aboutTitle,t.aboutIntro,t)+`<div class="about-layout"><div><p class="intro">${esc(profile.bio[lang])}</p><section><h2>${t.career}</h2><ol class="timeline">${profile.career.map(c=>`<li><time>${esc(c.date)}</time><h3>${esc(c.title[lang])}</h3><p>${esc(c.place[lang])}</p><p>${esc(c.detail[lang])}</p>${c.thesisAdvisor ? `<p>${esc(c.thesisAdvisor[lang])}</p>` : ''}</li>`).join('')}</ol></section><section id="funding"><h2>${t.funding}</h2><div class="grant-grid">${profile.grants.map(g=>`<article class="grant"><p>${esc(g.date)}</p><h3>${esc(g.title[lang])}</h3><p>${esc((g.status || g.role)[lang])}</p></article>`).join('')}</div></section><section><h2>${t.awards}</h2><ul class="award-list">${profile.awards.map(a=>`<li><time>${esc(a.date)}</time>${esc(a.title[lang])}</li>`).join('')}</ul></section><section><h2>${t.service}</h2><p>${t.serviceText}</p><ul class="service-list">${profile.reviewJournals.map(j=>`<li>${esc(j)}</li>`).join('')}</ul></section></div><aside><div class="contact-card"><h2>${t.contact}</h2><p>${esc(profile.institution[lang])}</p><p>${link(`mailto:${profile.email}`,profile.email)}</p><div class="links">${link(profile.orcid,'ORCID ↗')}${link(profile.researchgate,'ResearchGate ↗')}${link(profile.github,'GitHub ↗')}</div></div></aside></div>`;
+function about(lang,t) {
+  return heading(t.aboutTitle,t.aboutIntro,t)+`<div class="about-layout">
+    <p class="intro">${esc(profile.bio[lang])}</p>
+    <aside><div class="contact-card"><h2>${t.contact}</h2>
+      <p>${esc(profile.institution[lang])}</p>
+      <a href="mailto:${profile.email}">${icon('mail')} ${profile.email}</a>
+      <div class="links">${link(profile.orcid,'ORCID ↗')}${link(profile.researchgate,'ResearchGate ↗')}${link(profile.github,'GitHub ↗')}</div>
+    </div></aside>
+    <div class="history">
+      <section><h2>${t.career}</h2><ol class="timeline">
+        ${profile.career.map(c=>`<li><time>${esc(c.date)}</time><h3>${esc(c.title[lang])}</h3>
+          <p>${esc(c.place[lang])}</p><p>${esc(c.detail[lang])}</p>${c.thesisAdvisor ? `<p>${esc(c.thesisAdvisor[lang])}</p>` : ''}</li>`).join('')}
+      </ol></section>
+      <section id="funding"><h2>${t.funding}</h2>
+        ${profile.grants.map(g=>`<article class="grant"><time>${esc(g.date)}</time><div><h3>${esc(g.title[lang])}</h3><p>${esc((g.status || g.role)[lang])}</p></div></article>`).join('')}
+      </section>
+      <section><h2>${t.awards}</h2><ul class="award-list">${profile.awards.map(a=>`<li><time>${esc(a.date)}</time>${esc(a.title[lang])}</li>`).join('')}</ul></section>
+      <section><h2>${t.service}</h2><p>${t.serviceText}</p><ul class="service-list">${profile.reviewJournals.map(j=>`<li><em>${esc(j)}</em></li>`).join('')}</ul></section>
+    </div>
+  </div>`;
 }
 const renderers = { index: renderHome, research, publications, about };
 const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#142b3b"/><text x="32" y="43" text-anchor="middle" fill="white" font-family="Georgia,serif" font-size="35">L</text><path d="M14 51h36" stroke="#78c4a3" stroke-width="3"/></svg>`;
@@ -127,14 +264,17 @@ for (const lang of ['en','zh']) {
     const description=route==='index'?profile.intro[lang]:({research:t.researchIntro,publications:t.publicationsIntro,about:profile.bio[lang]})[route];
     const person={ '@context':'https://schema.org','@type':'Person',name:'Zhitao Liu',alternateName:'刘志涛',url:base,email:profile.email,jobTitle:'Postdoctoral Researcher',affiliation:{'@type':'Organization',name:profile.institution.en},sameAs:[profile.orcid,profile.researchgate,profile.github] };
     const html=`<!doctype html>
-<html lang="${lang==='zh'?'zh-CN':'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><meta name="color-scheme" content="light"><meta name="theme-color" content="#142b3b"><link rel="canonical" href="${url}"><link rel="alternate" hreflang="en" href="${base}/${route==='index'?'':route+'.html'}"><link rel="alternate" hreflang="zh-CN" href="${base}/zh/${route==='index'?'':route+'.html'}"><link rel="alternate" hreflang="x-default" href="${base}/${route==='index'?'':route+'.html'}"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,${encodeURIComponent(favicon)}"><link rel="stylesheet" href="${prefix}assets/style.css"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${url}"><meta property="og:type" content="website"><meta property="og:locale" content="${lang==='zh'?'zh_CN':'en_US'}">${route==='index'?`<script type="application/ld+json">${JSON.stringify(person).replace(/</g,'\\u003c')}</script>`:''}</head>
-<body><a class="skip" href="#main">${t.skip}</a><header class="site-header"><div class="wrap nav-row"><a class="brand" href="index.html">Zhitao Liu <span>刘志涛</span></a><nav class="main-nav" aria-label="${lang==='zh'?'主导航':'Main navigation'}">${routes.map((r,i)=>`<a href="${r}.html"${r===route?' aria-current="page"':''}>${t.nav[i]}</a>`).join('')}</nav><a class="language" href="${alt}" lang="${lang==='zh'?'en':'zh-CN'}" aria-label="${t.langLabel}">${t.language}</a></div></header><main id="main" class="wrap">${renderers[route](lang,t,prefix)}</main><footer class="site-footer"><div class="wrap footer-row"><p>© ${profile.updated.slice(0,4)} ${t.footer}</p><p>${t.updated} ${profile.updated} ${link(profile.github,'GitHub')}${link(`mailto:${profile.email}`,'Email')}</p></div></footer></body></html>`;
+<html lang="${lang==='zh'?'zh-CN':'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><meta name="color-scheme" content="light"><meta name="theme-color" content="#142b3b"><link rel="canonical" href="${url}"><link rel="alternate" hreflang="en" href="${base}/${route==='index'?'':route+'.html'}"><link rel="alternate" hreflang="zh-CN" href="${base}/zh/${route==='index'?'':route+'.html'}"><link rel="alternate" hreflang="x-default" href="${base}/${route==='index'?'':route+'.html'}"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,${encodeURIComponent(favicon)}"><link rel="stylesheet" href="${prefix}assets/style.css"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${url}"><meta property="og:type" content="website"><meta property="og:locale" content="${lang==='zh'?'zh_CN':'en_US'}">${route==='index'?`<script type="application/ld+json">${JSON.stringify(person).replace(/</g,'\\u003c')}</script>`:''}<script src="${prefix}assets/site.js" defer></script></head>
+<body><a class="skip" href="#main">${t.skip}</a><header class="site-header"><div class="wrap nav-row"><a class="brand" href="index.html">${icon('globe')}Zhitao Liu <span>刘志涛</span></a><nav class="main-nav" aria-label="${lang==='zh'?'主导航':'Main navigation'}">${routes.map((r,i)=>`<a href="${r}.html"${r===route?' aria-current="page"':''}>${t.nav[i]}</a>`).join('')}</nav><a class="language" href="${alt}" lang="${lang==='zh'?'en':'zh-CN'}" aria-label="${t.langLabel}">${t.language}</a></div></header><main id="main" class="wrap">${renderers[route](lang,t,prefix)}</main><footer class="site-footer"><div class="wrap footer-row"><p>© ${profile.updated.slice(0,4)} ${t.footer}</p><p>${t.updated} ${profile.updated} ${link(profile.github,'GitHub')}${link(`mailto:${profile.email}`,'Email')}</p></div></footer></body></html>`;
     await writeFile(path.join(out,lang==='zh'?'zh':'',`${route}.html`),html);
   }
   const cv=`# ${t.cvTitle}\n\n${profile.role[lang]}\n\n${profile.institution[lang]}\n\nEmail: ${profile.email}\n\nORCID: ${profile.orcid}\n\n${profile.bio[lang]}\n\n## ${t.career}\n\n${profile.career.map(c=>`- **${c.date} | ${c.title[lang]}** — ${c.place[lang]}. ${c.detail[lang]}${c.thesisAdvisor ? ` · ${c.thesisAdvisor[lang]}` : ''}`).join('\n')}\n\n## ${t.funding}\n\n${profile.grants.map(g=>`- ${g.date} | ${g.title[lang]} (${(g.status || g.role)[lang]})`).join('\n')}\n\n## ${t.publicationsTitle}\n\n${[...papers].sort((a,b)=>b.year-a.year).map(p=>`- ${p.citation}${p.publicationNote?.[lang] ? ` ${p.publicationNote[lang]}` : ''} https://doi.org/${p.doi}`).join('\n\n')}\n\n## ${t.awards}\n\n${profile.awards.map(a=>`- ${a.date} | ${a.title[lang]}`).join('\n')}\n\n## ${t.service}\n\n${t.serviceText}\n\n${profile.reviewJournals.join('; ')}.\n\n${t.updated}: ${profile.updated}\n`;
   await writeFile(path.join(out,'files',`cv-${lang}.md`),cv);
 }
-await copyFile(path.join(root,'assets','style.css'),path.join(out,'assets','style.css'));
+await mkdir(path.join(out,'assets','figures'),{recursive:true});
+for(const file of ['style.css','site.js',...Array.from(figureFiles,file=>'figures/'+file)]){
+  await copyFile(path.join(root,'assets',file),path.join(out,'assets',file));
+}
 // Remove retired generated photo assets, including after rebuilding an older checkout.
 for (const file of ['portrait.js','images/avatar.png','images/masked-dog.png','images/zhitao-liu.jpg']) await rm(path.join(out,'assets',file),{force:true});
 await writeFile(path.join(out,'.nojekyll'),'');

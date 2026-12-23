@@ -10,6 +10,8 @@ const papers = await readJSON('publications.json');
 const papersById = new Map(papers.map(p=>[p.id,p]));
 const edition = (p,lang) => papersById.get(p.editions?.[lang] ?? p.id);
 const figureFiles = new Set();
+// Mirror the card widths in style.css, including the two 1px borders.
+const figureSizes = '(max-width: 380px) calc(100vw - 34px), (max-width: 620px) calc(100vw - 42px), (max-width: 760px) calc(50vw - 33px), (max-width: 1040px) calc(50vw - 43px), (max-width: 1276px) calc((100vw - 158px) / 3), 373px';
 const journals = await readJSON('journals.json');
 const out = path.join(root, 'dist');
 await mkdir(path.join(out, 'zh'), { recursive: true });
@@ -110,18 +112,31 @@ function paperRow(p, lang, t) {
   </article>`;
 }
 
-function feature(p,lang,t,prefix) {
+function feature(p,lang,t,prefix,index) {
   const { file, preview = file } = p.figure;
   if (![p.id+'.jpg',p.id+'.png'].includes(file)) throw new Error('Invalid figure filename: '+file);
   if (preview !== file && preview !== p.id+'.webp') throw new Error('Invalid preview filename: '+preview);
   figureFiles.add(file);
   figureFiles.add(preview);
   const folder = `${prefix}assets/figures/`;
+  const alt = esc(p.figure[lang]);
+  const variants = preview === file ? [] : [740,1110].map(width=>{
+    const name = `${p.id}-${width}.webp`;
+    figureFiles.add(name);
+    return `${folder}${name} ${width}w`;
+  });
+  const defer = index>0 && variants.length>0;
+  const attr = defer ? 'data-' : '';
+  const responsive = variants.length ? ` sizes="${figureSizes}" ${attr}srcset="${variants.join(', ')}"` : '';
+  const fallback = `<img src="${folder}${preview}" alt="${alt}" loading="lazy">`;
+  const thumbnail = variants.length
+    ? `<img ${defer?'hidden ':''}${attr}src="${folder}${preview}"${responsive} alt="${alt}" decoding="async">${defer?`<noscript>${fallback}</noscript>`:''}`
+    : fallback;
   const subject = esc(p.highlight[lang]);
   const zoom = lang==='zh'?'放大查看':'Enlarge figure';
   return `<article class="feature">
     <a class="figure-link" href="${folder}${file}" aria-label="${zoom} · ${subject}">
-      <img src="${folder}${preview}" alt="${esc(p.figure[lang])}" loading="lazy" decoding="async">
+      ${thumbnail}
       <span>${icon('expand')}</span>
     </a>
     <div class="feature-copy">
@@ -159,7 +174,7 @@ function renderHome(lang,t,prefix) {
   </section>
   <section class="showcase" id="featured">
     <div class="section-head"><h2>${t.selected}</h2><a href="publications.html">${t.allPapers} ${icon('next')}</a></div>
-    <div class="featured">${selected.map(p=>feature(p,lang,t,prefix)).join('')}</div>
+    <div class="featured">${selected.map((p,i)=>feature(p,lang,t,prefix,i)).join('')}</div>
   </section>
   <dialog class="viewer" aria-labelledby="figure-title">
     <form method="dialog"><h2 id="figure-title"></h2><button aria-label="${lang==='zh'?'关闭':'Close'}">${icon('close')}</button></form>

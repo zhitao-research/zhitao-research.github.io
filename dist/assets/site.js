@@ -39,6 +39,35 @@ for (const details of document.querySelectorAll('.more-papers')) {
   });
 }
 
+// Observe the sized link, not the hidden image. Leave the first card to the HTML preload scanner.
+const pendingFigures = document.querySelectorAll('.figure-link img[data-srcset]');
+if (pendingFigures.length) {
+  function loadFigure(img) {
+    if (!img.dataset.srcset) return;
+    img.srcset = img.dataset.srcset;
+    img.src = img.dataset.src;
+    img.hidden = false;
+    delete img.dataset.srcset;
+    delete img.dataset.src;
+  }
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      for (const {target,isIntersecting} of entries) {
+        if (!isIntersecting) continue;
+        observer.unobserve(target);
+        loadFigure(target.querySelector('img'));
+      }
+    }, {rootMargin:'300px 0px'});
+    for (const img of pendingFigures) observer.observe(img.parentElement);
+    window.addEventListener('beforeprint', () => {
+      observer.disconnect();
+      pendingFigures.forEach(loadFigure);
+    }, {once:true});
+  } else {
+    pendingFigures.forEach(loadFigure);
+  }
+}
+
 const viewer = document.querySelector('.viewer');
 if (viewer?.showModal) {
   for (const link of document.querySelectorAll('.figure-link')) {

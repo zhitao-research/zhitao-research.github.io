@@ -134,16 +134,31 @@ for(const locale of ['','zh/']){
     assert.ok(cards[i].includes(paper.doi),'Homepage publication order must match profile');
     const folder=(locale?'../':'')+'assets/figures/';
     const {file,preview=file}=paper.figure;
-    assert.ok(cards[i].includes('<img src="'+folder+preview+'"') && cards[i].includes('href="'+folder+file+'"'),'Mismatched preview or enlarged figure: '+id);
+    const img=cards[i].match(/<img [^>]+>/)?.[0] || '';
+    assert.ok(img.includes('src="'+folder+preview+'"') && cards[i].includes('href="'+folder+file+'"'),'Mismatched preview or enlarged figure: '+id);
     if(preview!==file){
+      const candidates=[740,1110].map(w=>folder+id+'-'+w+'.webp '+w+'w').join(', ');
+      assert.ok(img.includes(' sizes="') && img.includes(' '+(i?'data-':'')+'srcset="'+candidates+'"'),'Incorrect responsive sources: '+id);
+      if(i===0){
+        assert.ok(img.includes(' src="') && !img.includes('hidden') && !img.includes('loading="lazy"'),'First preview must load immediately');
+      }else{
+        assert.ok(img.includes(' data-src="') && !/\s(src|srcset)=/.test(img),'Deferred image would load early: '+id);
+        assert.ok(cards[i].includes('<noscript><img src="'+folder+preview+'"'),'Missing scriptless preview: '+id);
+      }
       const dir=path.join(out,'assets','figures');
-      const bytes=await readFile(path.join(dir,preview));
-      assert.ok(bytes.length<(await stat(path.join(dir,file))).size,'Preview larger than original: '+id);
-      assert.equal(bytes.toString('ascii',8,12),'WEBP');
-      const lossless=bytes.toString('ascii',12,16)==='VP8L';
-      const width=lossless ? (bytes.readUInt16LE(21)&0x3fff)+1 : bytes.readUInt16LE(26)&0x3fff;
-      const height=lossless ? ((bytes.readUInt32LE(21)>>>14)&0x3fff)+1 : bytes.readUInt16LE(28)&0x3fff;
-      assert.ok(width>0 && width*20===height*37,'Expected a 1.85:1 preview: '+id);
+      let limit=(await stat(path.join(dir,file))).size;
+      for(const size of [null,1110,740]){
+        const name=size ? id+'-'+size+'.webp' : preview;
+        const bytes=await readFile(path.join(dir,name));
+        assert.ok(bytes.length<limit,'Preview does not reduce payload: '+name);
+        limit=bytes.length;
+        assert.equal(bytes.toString('ascii',8,12),'WEBP');
+        const lossless=bytes.toString('ascii',12,16)==='VP8L';
+        const width=lossless ? (bytes.readUInt16LE(21)&0x3fff)+1 : bytes.readUInt16LE(26)&0x3fff;
+        const height=lossless ? ((bytes.readUInt32LE(21)>>>14)&0x3fff)+1 : bytes.readUInt16LE(28)&0x3fff;
+        if(size)assert.equal(width,size,'Incorrect srcset width: '+name);
+        assert.ok(width>0 && width*20===height*37,'Expected a 1.85:1 preview: '+name);
+      }
     }
     assert.ok(!cards[i].includes('undefined'),'Missing homepage metadata: '+id);
   }

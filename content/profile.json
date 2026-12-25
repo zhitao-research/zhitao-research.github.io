@@ -3,7 +3,7 @@
     "en": "Zhitao Liu",
     "zh": "刘志涛"
   },
-  "updated": "2026-12-23",
+  "updated": "2026-12-25",
   "sourceUpdated": "2026-09-10",
   "email": "liuzt.20b@igsnrr.ac.cn",
   "github": "https://github.com/zhitao-research",
@@ -133,6 +133,17 @@
       "status": {
         "en": "Starts in 2027",
         "zh": "2027年启动"
+      }
+    },
+    {
+      "date": "2026.07",
+      "title": {
+        "en": "Special Research Assistant Funding Program of the Chinese Academy of Sciences (CAS)",
+        "zh": "中国科学院特别研究助理资助项目"
+      },
+      "status": {
+        "en": "Approved",
+        "zh": "获批"
       }
     },
     {

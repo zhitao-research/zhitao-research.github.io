@@ -19,6 +19,7 @@ ORCID: https://orcid.org/0000-0003-0823-076X
 ## 科研资助
 
 - 2027.01 — 2029.12 | 国家自然科学基金青年项目（C） (2027年启动)
+- 2026.07 | 中国科学院特别研究助理资助项目 (获批)
 - 2025.07 — 2027.06 | 博士后创新人才支持计划 (主持)
 - 2026.01 — 2027.12 | 中国博士后科学基金第78批面上资助 (主持)
 
@@ -92,4 +93,4 @@ ORCID: https://orcid.org/0000-0003-0823-076X
 
 Nature; Scientific Data; Environmental Impact Assessment Review; Habitat International; Journal of Cleaner Production; Applied Geography; iScience; Finance Research Letters; Environmental and Sustainability Indicators; Transport Policy; Journal of Asian Economics; Research in Transportation Economics; Sustainable Cities and Society; Trees, Forests and People.
 
-内容更新: 2026-12-23
+内容更新: 2026-12-25
